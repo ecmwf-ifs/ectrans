@@ -185,8 +185,9 @@ IF(MSETUP0 == 0) THEN
 ENDIF
 
 ! Detect GPU. Count devices rather than relying on the current device type, which may be the host
-! (or none) when no device is present. Without offload enabled at compile time the OpenMP runtime
-! reports no devices and target regions silently fall back to the host.
+! (or none) when no device is present. If offload was not enabled at compile time, the OpenMP
+! runtime reports zero devices, so we abort here rather than let target regions silently fall
+! back to the host.
 #ifdef ACCGPU
 INUMDEVS = ACC_GET_NUM_DEVICES(ACC_DEVICE_NOT_HOST)
 #endif
@@ -295,24 +296,6 @@ R%NDGL  = KDGL
 R%NNOEXTZL=0
 R%NNOEXTZG=0
 
-
-IF(PRESENT(LDSPSETUPONLY)) THEN
-  LLSPSETUPONLY=LDSPSETUPONLY
-! <<<<<<<<<<< EXTRA TO WORKAROUND NOT YET IMPLEMENTED FEATURE
-  IF (LLSPSETUPONLY) THEN
-    WRITE(NOUT,'(A)') "DEVELOPER WARNING: LDSPSETUPONLY IS NOT YET IMPLEMENTED CORRECTLY WITH GPU BACKEND. IGNORING IT FOR NOW"
-    LLSPSETUPONLY = .FALSE.
-    R%NDGL = NPROC
-    ! Make even and positive
-    IF (MOD(R%NDGL,2) /= 0) THEN
-      R%NDGL = NPROC+1
-    ENDIF
-    R%NDGL = MAX(2,R%NDGL)
-  ENDIF
-! >>>>>>>>>>>>>
-ENDIF
-
-
 ! IMPLICIT argument :
 G%LAM = .FALSE.
 
@@ -396,15 +379,10 @@ ENDIF
 
 IF(PRESENT(LDGRIDONLY)) THEN
   D%LGRIDONLY=LDGRIDONLY
-! <<<<<<<<<<< EXTRA TO WORKAROUND NOT YET IMPLEMENTED FEATURE
-  IF (D%LGRIDONLY) THEN
-      R%NSMAX=1
-      R%NTMAX = R%NSMAX
-      WRITE(NOUT,'(A,I0)') "DEVELOPER WARNING: LDGRIDONLY IS NOT YET IMPLEMENTED CORRECTLY WITH GPU&
-        & BACKEND. IGNORE AND USE TRUNCATION: ", R%NSMAX
-      D%LGRIDONLY = .FALSE.
-  ENDIF
-! >>>>>>>>>>>>>
+ENDIF
+
+IF(PRESENT(LDSPSETUPONLY)) THEN
+  LLSPSETUPONLY=LDSPSETUPONLY
 ENDIF
 
 IF(PRESENT(LDPNMONLY)) THEN
@@ -495,7 +473,7 @@ NDEF_RESOL = COUNT(LENABLED)
 IF (LHOOK) CALL DR_HOOK('SETUP_TRANS',1,ZHOOK_HANDLE)
 !     ------------------------------------------------------------------
 
-IF( .NOT.D%LGRIDONLY ) THEN
+IF( .NOT.D%LGRIDONLY .AND. .NOT.LLSPSETUPONLY ) THEN
   WRITE(NOUT,*) 'R%NTMAX=',R%NTMAX
   WRITE(NOUT,*) 'R%NSMAX=',R%NSMAX
 
@@ -605,7 +583,18 @@ IF( .NOT.D%LGRIDONLY ) THEN
   !  DEALLOCATE(S%FA(JMLOC)%RPNMS)
   !ENDDO
 
-ENDIF ! D%LGRIDONLY
+ENDIF ! GPU transform arrays are not needed for grid-only or spectral-only setup
+
+! For use in GPNORM_TRANS we need still following on device
+IF (D%LGRIDONLY .AND. .NOT.LLSPSETUPONLY) THEN
+#ifdef ACCGPU
+  !$ACC ENTER DATA COPYIN(F,F%RW,D,D%NSTAGTF,D%NPTRLS,G,G%NLOEN) ASYNC(1)
+  !$ACC WAIT(1)
+#endif
+#ifdef OMPGPU
+  !$OMP TARGET ENTER DATA MAP(TO:F,F%RW,D,D%NSTAGTF,D%NPTRLS,G,G%NLOEN)
+#endif
+ENDIF
 
 !endif INTERFACE
 
