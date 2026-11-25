@@ -54,11 +54,10 @@ SUBROUTINE UPDSPB_VIEW(KM,POA,YDSPEC)
 !        L. Isaksen : 95-06-06 Reordering of spectral arrays
 !     ------------------------------------------------------------------
 
-USE PARKIND1  ,ONLY : JPIM     ,JPRB
-
-USE TPM_DIM         ,ONLY : R
-USE TPM_DISTR       ,ONLY : D
-USE ECTRANS_FIELD_VIEW_INTERNAL_UTIL_MOD, ONLY : SPEC_VIEW
+USE PARKIND1,                             ONLY: JPIM, JPRB
+USE TPM_DIM,                              ONLY: R
+USE TPM_DISTR,                            ONLY: D
+USE ECTRANS_FIELD_VIEW_INTERNAL_UTIL_MOD, ONLY: SPEC_VIEW
 
 IMPLICIT NONE
 

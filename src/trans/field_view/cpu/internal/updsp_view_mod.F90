@@ -60,13 +60,10 @@ SUBROUTINE UPDSP_VIEW(KM,POA1,POA2, YDSPVVOR, YDSPVDIV, YDSPVSCALAR)
 !        MPP Group: 95-10-01 Support for Distributed Memory version
 !     ------------------------------------------------------------------
 
-USE PARKIND1  ,ONLY : JPIM     ,JPRB
-
-USE TPM_TRANS       ,ONLY : NF_SC2, NF_SC3A, NF_SC3B
-USE TPM_DISTR       ,ONLY : D
-
-USE UPDSPB_VIEW_MOD      ,ONLY : UPDSPB_VIEW
-USE ECTRANS_FIELD_VIEW_INTERNAL_UTIL_MOD, ONLY : SPEC_VIEW
+USE PARKIND1,                             ONLY: JPIM, JPRB
+USE TPM_DISTR,                            ONLY: D
+USE UPDSPB_VIEW_MOD,                      ONLY: UPDSPB_VIEW
+USE ECTRANS_FIELD_VIEW_INTERNAL_UTIL_MOD, ONLY: SPEC_VIEW
 
 IMPLICIT NONE
 

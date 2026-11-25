@@ -35,14 +35,12 @@ SUBROUTINE LTDIR_VIEW_CTL(KF_FS, YDSPVVOR, YDSPVDIV, YDSPVSCALAR)
 
 !     ------------------------------------------------------------------
 
-USE PARKIND1  ,ONLY : JPIM     ,JPRB
-
-USE TPM_GEN         ,ONLY : LALLOPERM
-USE TPM_TRANS       ,ONLY : FOUBUF, FOUBUF_IN
-USE TPM_DISTR       ,ONLY : D
-
-USE LTDIR_VIEW_MOD       ,ONLY : LTDIR_VIEW
-USE TRLTOM_MOD      ,ONLY : TRLTOM
+USE PARKIND1,                             ONLY: JPIM
+USE TPM_GEN,                              ONLY: LALLOPERM
+USE TPM_TRANS,                            ONLY: FOUBUF, FOUBUF_IN
+USE TPM_DISTR,                            ONLY: D
+USE LTDIR_VIEW_MOD,                       ONLY: LTDIR_VIEW
+USE TRLTOM_MOD,                           ONLY: TRLTOM
 USE ECTRANS_FIELD_VIEW_INTERNAL_UTIL_MOD, ONLY: SPEC_VIEW
 
 IMPLICIT NONE

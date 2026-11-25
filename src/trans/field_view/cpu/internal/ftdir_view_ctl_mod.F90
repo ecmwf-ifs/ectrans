@@ -53,16 +53,14 @@ SUBROUTINE FTDIR_VIEW_CTL(KF_GP,KF_FS,YDGP)
 !      R. El Khatib 01-Jun-2022 contiguous pointer
 !     ------------------------------------------------------------------
 
-USE PARKIND1  ,ONLY : JPIM     ,JPRB
-
-USE TPM_GEN   ,ONLY : NSTACK_MEMORY_TR
-USE TPM_TRANS       ,ONLY : FOUBUF_IN
-USE TPM_DISTR       ,ONLY : D, MYPROC, NPROC
-
-USE TRGTOL_VIEW_MOD      ,ONLY : TRGTOL_VIEW
-USE FOURIER_OUT_MOD ,ONLY : FOURIER_OUT
-USE FTDIR_MOD       ,ONLY : FTDIR
-USE ECTRANS_FIELD_VIEW_INTERNAL_UTIL_MOD, ONLY : GRID_VIEW
+USE PARKIND1,                             ONLY: JPIM, JPRB
+USE TPM_GEN,                              ONLY: NSTACK_MEMORY_TR
+USE TPM_TRANS,                            ONLY: FOUBUF_IN
+USE TPM_DISTR,                            ONLY: D
+USE TRGTOL_VIEW_MOD,                      ONLY: TRGTOL_VIEW
+USE FOURIER_OUT_MOD,                      ONLY: FOURIER_OUT
+USE FTDIR_MOD,                            ONLY: FTDIR
+USE ECTRANS_FIELD_VIEW_INTERNAL_UTIL_MOD, ONLY: GRID_VIEW
 
 IMPLICIT NONE
 

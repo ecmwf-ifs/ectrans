@@ -103,31 +103,32 @@ CONTAINS
     !         09-01-02  G.Mozdzynski: use non-blocking recv and send
     !     ------------------------------------------------------------------
 
-    USE PARKIND_ECTRANS,        ONLY: JPIM, JPRB, JPRBT, JPIB
-    USE YOMHOOK,                ONLY: LHOOK, DR_HOOK, JPHOOK
-    USE MPL_MODULE,             ONLY: MPL_WAIT, MPL_BARRIER, MPL_ABORT, MPL_RECV, MPL_SEND
-    USE TPM_GEN,                ONLY: LSYNC_TRANS, LMPOFF
-    USE EQ_REGIONS_MOD,         ONLY: MY_REGION_EW, MY_REGION_NS
-    USE TPM_DISTR,              ONLY: D, MYSETV, MYSETW, MTAGLG, NPRCIDS, MYPROC, NPROC, NPRTRW, &
-      &                               NPRTRV
-    USE PE2SET_MOD,             ONLY: PE2SET
-    USE MPL_DATA_MODULE,        ONLY: MPL_COMM_OML, JP_NON_BLOCKING_STANDARD
-    USE OML_MOD,                ONLY: OML_MY_THREAD
+    USE PARKIND_ECTRANS,                      ONLY: JPIM, JPRB, JPRBT, JPIB
+    USE YOMHOOK,                              ONLY: LHOOK, DR_HOOK, JPHOOK
+    USE MPL_MODULE,                           ONLY: MPL_WAIT, MPL_BARRIER, MPL_ABORT, MPL_RECV, &
+      &                                             MPL_SEND
+    USE TPM_GEN,                              ONLY: LSYNC_TRANS, LMPOFF
+    USE EQ_REGIONS_MOD,                       ONLY: MY_REGION_EW, MY_REGION_NS
+    USE TPM_DISTR,                            ONLY: D, MYSETV, MYSETW, MTAGLG, NPRCIDS, MYPROC, &
+      &                                             NPROC, NPRTRW, NPRTRV
+    USE PE2SET_MOD,                           ONLY: PE2SET
+    USE MPL_DATA_MODULE,                      ONLY: MPL_COMM_OML, JP_NON_BLOCKING_STANDARD
+    USE OML_MOD,                              ONLY: OML_MY_THREAD
 #ifdef USE_RAW_MPI
-    USE MPI_F08,                ONLY: MPI_COMM, MPI_REQUEST, MPI_REAL4, MPI_REAL8
+    USE MPI_F08,                              ONLY: MPI_COMM, MPI_REQUEST, MPI_REAL4, MPI_REAL8
     ! Missing: MPI_ISEND, MPI_IRECV on purpose due to cray-mpi bug (see https://github.com/ecmwf-ifs/ectrans/pull/157)
 #endif
-    USE TPM_STATS,              ONLY: GSTATS => GSTATS_NVTX
-    USE TPM_TRANS,              ONLY: NPROMA
-    USE ISO_C_BINDING,          ONLY: C_SIZEOF
-    USE BUFFERED_ALLOCATOR_MOD, ONLY: BUFFERED_ALLOCATOR, ASSIGN_PTR, GET_ALLOCATION
-    USE OPENACC_EXT,            ONLY: EXT_ACC_ARR_DESC, EXT_ACC_PASS, EXT_ACC_CREATE, &
-      &                               EXT_ACC_DELETE
+    USE TPM_STATS,                            ONLY: GSTATS => GSTATS_NVTX
+    USE TPM_TRANS,                            ONLY: NPROMA
+    USE ISO_C_BINDING,                        ONLY: C_SIZEOF
+    USE BUFFERED_ALLOCATOR_MOD,               ONLY: BUFFERED_ALLOCATOR, ASSIGN_PTR, GET_ALLOCATION
+    USE OPENACC_EXT,                          ONLY: EXT_ACC_ARR_DESC, EXT_ACC_PASS, &
+      &                                             EXT_ACC_CREATE, EXT_ACC_DELETE
 #ifdef ACCGPU
-    USE OPENACC,                ONLY: ACC_HANDLE_KIND
+    USE OPENACC,                              ONLY: ACC_HANDLE_KIND
 #endif
-    USE ABORT_TRANS_MOD,        ONLY: ABORT_TRANS
-    USE ECTRANS_FIELD_VIEW_INTERNAL_UTIL_MOD, ONLY : GRID_VIEW
+    USE ABORT_TRANS_MOD,                      ONLY: ABORT_TRANS
+    USE ECTRANS_FIELD_VIEW_INTERNAL_UTIL_MOD, ONLY: GRID_VIEW
 
     IMPLICIT NONE
 

@@ -63,22 +63,23 @@ CONTAINS
   SUBROUTINE LTDIR_VIEW(ALLOCATOR,HLTDIR,ZINPS,ZINPA,ZINPS0,ZINPA0,KF_FS,KF_UV,KF_SCALARS,&
      & YDSPVVOR, YDSPVDIV, YDSPVSCALAR)
 
-    USE YOMHOOK,                ONLY: LHOOK, DR_HOOK, JPHOOK
-    USE TPM_DIM,                ONLY: R
-    USE TPM_DISTR,              ONLY: D
-    USE TPM_GEOMETRY,           ONLY: G
-    USE LEDIR_MOD,              ONLY: LEDIR_STRIDES, LEDIR
-    USE UVTVD_MOD,              ONLY: UVTVD
-    USE UPDSP_VIEW_MOD,         ONLY: UPDSP_VIEW
-    USE UPDSPB_MOD,             ONLY: UPDSPB
-    USE MPL_MODULE,             ONLY: MPL_BARRIER,MPL_ALL_MS_COMM
-    USE TPM_GEN,                ONLY: LSYNC_TRANS
-    USE TPM_TRANS,              ONLY: NF_SC2, NF_SC3A, NF_SC3B
-    USE TPM_STATS,              ONLY: GSTATS => GSTATS_NVTX
-    USE BUFFERED_ALLOCATOR_MOD, ONLY: BUFFERED_ALLOCATOR, ASSIGN_PTR, GET_ALLOCATION
-    USE ISO_C_BINDING,          ONLY: C_F_POINTER, C_LOC, C_SIZEOF
-    USE ECTRANS_FIELD_VIEW_INTERNAL_UTIL_MOD, ONLY : SPEC_VIEW
-    USE UPDSPB_VIEW_MOD,        ONLY: UPDSPB_VIEW
+    USE YOMHOOK,                              ONLY: LHOOK, DR_HOOK, JPHOOK
+    USE TPM_DIM,                              ONLY: R
+    USE TPM_DISTR,                            ONLY: D
+    USE TPM_GEOMETRY,                         ONLY: G
+    USE LEDIR_MOD,                            ONLY: LEDIR_STRIDES, LEDIR
+    USE UVTVD_MOD,                            ONLY: UVTVD
+    USE UPDSP_VIEW_MOD,                       ONLY: UPDSP_VIEW
+    USE UPDSPB_MOD,                           ONLY: UPDSPB
+    USE MPL_MODULE,                           ONLY: MPL_BARRIER,MPL_ALL_MS_COMM
+    USE TPM_GEN,                              ONLY: LSYNC_TRANS
+    USE TPM_TRANS,                            ONLY: NF_SC2, NF_SC3A, NF_SC3B
+    USE TPM_STATS,                            ONLY: GSTATS => GSTATS_NVTX
+    USE BUFFERED_ALLOCATOR_MOD,               ONLY: BUFFERED_ALLOCATOR, ASSIGN_PTR, GET_ALLOCATION
+    USE ISO_C_BINDING,                        ONLY: C_F_POINTER, C_LOC, C_SIZEOF
+    USE ECTRANS_FIELD_VIEW_INTERNAL_UTIL_MOD, ONLY: SPEC_VIEW
+    USE UPDSPB_VIEW_MOD,                      ONLY: UPDSPB_VIEW
+
     !**** *LTDIR* - Control of Direct Legendre transform step
 
     !     Purpose.

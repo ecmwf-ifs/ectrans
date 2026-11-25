@@ -12,10 +12,9 @@ MODULE PRFI1B_VIEW_MOD
 CONTAINS
 SUBROUTINE PRFI1B_VIEW(KM,PIA,YDSP)
 
-USE PARKIND1  ,ONLY : JPIM     ,JPRB
-
-USE TPM_DIM         ,ONLY : R
-USE TPM_DISTR       ,ONLY : D
+USE PARKIND1,                             ONLY: JPIM,JPRB
+USE TPM_DIM,                              ONLY: R
+USE TPM_DISTR,                            ONLY: D
 USE ECTRANS_FIELD_VIEW_INTERNAL_UTIL_MOD, ONLY: SPEC_VIEW
 
 !**** *PRFI1* - Prepare spectral fields for inverse Legendre transform

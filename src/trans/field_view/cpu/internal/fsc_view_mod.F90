@@ -47,15 +47,13 @@ SUBROUTINE FSC_VIEW(KGL,&
 
 !     ------------------------------------------------------------------
 
-USE PARKIND1  ,ONLY : JPIM     ,JPRB
-
-USE TPM_TRANS       ,ONLY : LUVDER, LATLON
-USE TPM_DISTR       ,ONLY : D, MYSETW
-USE TPM_FIELDS      ,ONLY : F
-USE TPM_GEOMETRY    ,ONLY : G
-USE TPM_FLT                ,ONLY: S
-USE ECTRANS_FIELD_VIEW_INTERNAL_UTIL_MOD ,ONLY : SPEC_VIEW
-!
+USE PARKIND1,                             ONLY: JPIM, JPRB
+USE TPM_TRANS,                            ONLY: LUVDER, LATLON
+USE TPM_DISTR,                            ONLY: D, MYSETW
+USE TPM_FIELDS,                           ONLY: F
+USE TPM_GEOMETRY,                         ONLY: G
+USE TPM_FLT,                              ONLY: S
+USE ECTRANS_FIELD_VIEW_INTERNAL_UTIL_MOD, ONLY: SPEC_VIEW
 
 IMPLICIT NONE
 

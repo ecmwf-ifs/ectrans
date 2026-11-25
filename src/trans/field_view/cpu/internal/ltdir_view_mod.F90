@@ -12,23 +12,22 @@ MODULE LTDIR_VIEW_MOD
 CONTAINS
 SUBROUTINE LTDIR_VIEW(KM,KMLOC,KF_FS,KF_UV,KF_SCALARS,KLED2, YDSPVVOR, YDSPVDIV, YDSPVSCALAR)
 
-USE PARKIND1  ,ONLY : JPIM     ,JPRB
-USE YOMHOOK   ,ONLY : LHOOK,   DR_HOOK, JPHOOK
+USE PARKIND1,                             ONLY: JPIM, JPRB
+USE YOMHOOK,                              ONLY: LHOOK, DR_HOOK, JPHOOK
+USE TPM_DIM,                              ONLY: R
+USE TPM_FIELDS,                           ONLY: F
+USE TPM_TRANS,                            ONLY: LATLON
+USE TPM_FLT,                              ONLY: S
+USE TPM_GEOMETRY,                         ONLY: G
+USE PREPSNM_MOD,                          ONLY: PREPSNM
+USE PRFI2_MOD,                            ONLY: PRFI2
+USE LDFOU2_MOD,                           ONLY: LDFOU2
+USE LEDIR_MOD,                            ONLY: LEDIR
+USE UVTVD_MOD,                            ONLY: UVTVD
+USE UPDSP_VIEW_MOD,                       ONLY: UPDSP_VIEW
+USE CDMAP_MOD,                            ONLY: CDMAP
+USE ECTRANS_FIELD_VIEW_INTERNAL_UTIL_MOD, ONLY: SPEC_VIEW
 
-USE TPM_DIM         ,ONLY : R
-USE TPM_FIELDS      ,ONLY : F
-USE TPM_TRANS, ONLY : LATLON
-USE TPM_FLT         ,ONLY : S
-USE TPM_GEOMETRY    ,ONLY : G
-
-USE PREPSNM_MOD     ,ONLY : PREPSNM
-USE PRFI2_MOD       ,ONLY : PRFI2
-USE LDFOU2_MOD      ,ONLY : LDFOU2
-USE LEDIR_MOD       ,ONLY : LEDIR
-USE UVTVD_MOD       ,ONLY : UVTVD
-USE UPDSP_VIEW_MOD       ,ONLY : UPDSP_VIEW
-USE CDMAP_MOD , ONLY : CDMAP
-USE ECTRANS_FIELD_VIEW_INTERNAL_UTIL_MOD, ONLY : SPEC_VIEW
 !**** *LTDIR_VIEW* - Control of Direct Legendre transform step
 
 !     Purpose.

@@ -47,15 +47,13 @@ SUBROUTINE LTINV_VIEW_CTL(KF_OUT_LT,&
 
 !     ------------------------------------------------------------------
 
-USE PARKIND1   ,ONLY : JPIM     ,JPRB
-
-USE TPM_GEN    ,ONLY : LALLOPERM
-USE TPM_TRANS  ,ONLY : FOUBUF, FOUBUF_IN, LSCDERS
-USE TPM_DISTR  ,ONLY : D
-USE TPM_FLT    ,ONLY : S
-
-USE LTINV_VIEW_MOD,ONLY : LTINV_VIEW
-USE TRMTOL_MOD ,ONLY : TRMTOL
+USE PARKIND1,                             ONLY: JPIM
+USE TPM_GEN,                              ONLY: LALLOPERM
+USE TPM_TRANS,                            ONLY: FOUBUF, FOUBUF_IN, LSCDERS
+USE TPM_DISTR,                            ONLY: D
+USE TPM_FLT,                              ONLY: S
+USE LTINV_VIEW_MOD,                       ONLY: LTINV_VIEW
+USE TRMTOL_MOD,                           ONLY: TRMTOL
 USE ECTRANS_FIELD_VIEW_INTERNAL_UTIL_MOD, ONLY: SPEC_VIEW
 
 IMPLICIT NONE

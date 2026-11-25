@@ -55,14 +55,12 @@ MODULE UPDSPB_VIEW_MOD
   !                       first and last field
   !        L. Isaksen : 95-06-06 Reordering of spectral arrays
   !     ------------------------------------------------------------------
-  
-  USE PARKIND_ECTRANS, ONLY: JPIM, JPRB, JPRBT
-  USE TPM_DIM,         ONLY: R
-  USE TPM_DISTR,       ONLY: D
-  USE ABORT_TRANS_MOD, ONLY: ABORT_TRANS
-  USE ECTRANS_FIELD_VIEW_INTERNAL_UTIL_MOD, ONLY : SPEC_VIEW
-  !
-  
+
+  USE PARKIND_ECTRANS,                      ONLY: JPIM, JPRB, JPRBT
+  USE TPM_DIM,                              ONLY: R
+  USE TPM_DISTR,                            ONLY: D
+  USE ECTRANS_FIELD_VIEW_INTERNAL_UTIL_MOD, ONLY: SPEC_VIEW
+
   IMPLICIT NONE
     
   REAL(KIND=JPRBT)  ,INTENT(IN)  :: POA(:,:,:)
