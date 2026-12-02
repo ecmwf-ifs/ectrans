@@ -11,7 +11,7 @@
 SUBROUTINE INV_TRANS_FIELD_VIEW(KRESOL, &
                                & YDSPSCALAR, YDSPVOR, YDSPDIV, &
                                & YDGPSCALAR, YDGPU, YDGPV,     &
-                               & YDGPVOR,YDGPDIV, &
+                               & YDGPVOR, YDGPDIV, &
                                & YDGPSCALAR_NS, YDGPSCALAR_EW, YDGPU_EW, YDGPV_EW, &
                                & FSPGL_PROC)
 
@@ -60,18 +60,25 @@ USE SET_RESOL_MOD,                        ONLY: SET_RESOL
 IMPLICIT NONE
 
 #include "fspgl_intf.h"
+
+! Arguments
 ! INPUT
-INTEGER(KIND=INT32),INTENT(IN) :: KRESOL
-TYPE(FIELD_VIEW),INTENT(IN)  :: YDSPSCALAR(:)                  ! SPECTRAL SCALAR FIELDS (IN)
-TYPE(FIELD_VIEW),INTENT(IN)  :: YDSPVOR(:), YDSPDIV(:)        ! SPECTRAL VECTOR FIELDS : VORTICITY AND DIVERGENCE FIELDS (IN)
+INTEGER(KIND=INT32), INTENT(IN) :: KRESOL        ! Resolution handle (IN)
+TYPE(FIELD_VIEW),    INTENT(IN) :: YDSPSCALAR(:) ! Spectral scalar fields (IN)
+TYPE(FIELD_VIEW),    INTENT(IN) :: YDSPVOR(:)    ! Spectral vorticity (IN)
+TYPE(FIELD_VIEW),    INTENT(IN) :: YDSPDIV(:)    ! Spectral divergence (IN)
 
 ! OUTPUT (note that views have intent(IN), i.e. the view itself is immutable, not the data)
-TYPE(FIELD_VIEW),INTENT(IN)  :: YDGPSCALAR(:)                    ! GRID SCALAR FIELDS     (OUT)
-TYPE(FIELD_VIEW),INTENT(IN)  :: YDGPU(:),YDGPV(:)                 ! GRID VECTOR FIELDS     (OUT)
-TYPE(FIELD_VIEW),INTENT(IN)  :: YDGPVOR(:),YDGPDIV(:)             ! GRID VECTOR FIELDS :VORTICITY AND DIVERGENCE     (OUT)
+TYPE(FIELD_VIEW), INTENT(IN) :: YDGPSCALAR(:) ! Gridded scalar fields (OUT)
+TYPE(FIELD_VIEW), INTENT(IN) :: YDGPU(:)      ! Gridded U-wind fields
+TYPE(FIELD_VIEW), INTENT(IN) :: YDGPV(:)      ! Gridded V-wind fields (OUT)
+TYPE(FIELD_VIEW), INTENT(IN) :: YDGPVOR(:)    ! Gridded vorticity fields (OUT)
+TYPE(FIELD_VIEW), INTENT(IN) :: YDGPDIV(:)    ! Gridded divergence fields (OUT)
 
-TYPE(FIELD_VIEW),INTENT(IN)  :: YDGPSCALAR_EW(:), YDGPSCALAR_NS(:)  ! GRID SCALAR FIELDS DERIVATIVES EW AND NS (OUT)
-TYPE(FIELD_VIEW),INTENT(IN)  :: YDGPU_EW(:),YDGPV_EW(:)             ! GRID VECTOR FIELDS DERIVATIVES EW (OUT)
+TYPE(FIELD_VIEW), INTENT(IN) :: YDGPSCALAR_NS(:) ! Gridded scalar fields derivatives NS (OUT)
+TYPE(FIELD_VIEW), INTENT(IN) :: YDGPSCALAR_EW(:) ! Gridded scalar fields derivatives EW (OUT)
+TYPE(FIELD_VIEW), INTENT(IN) :: YDGPU_EW(:)      ! Gridded U-wind fields derivatives EW (OUT)
+TYPE(FIELD_VIEW), INTENT(IN) :: YDGPV_EW(:)      ! Gridded V-wind fields derivatives EW (OUT)
 
 PROCEDURE (FSPGL_INTF), POINTER, OPTIONAL, INTENT(IN)  :: FSPGL_PROC
 

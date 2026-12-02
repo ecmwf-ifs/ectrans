@@ -27,11 +27,15 @@ IMPLICIT NONE
 
 ! Arguments
 ! INPUT
-INTEGER(KIND=INT32), INTENT(IN)     :: KRESOL
-TYPE(FIELD_VIEW),   INTENT(IN)      :: YDGPSCALAR(:), YDGPU(:), YDGPV(:)
+INTEGER(KIND=INT32), INTENT(IN) :: KRESOL        ! Resolution handle (IN)
+TYPE(FIELD_VIEW),    INTENT(IN) :: YDGPSCALAR(:) ! Gridded scalar fields (IN)
+TYPE(FIELD_VIEW),    INTENT(IN) :: YDGPU(:)      ! Gridded U-wind fields (IN)
+TYPE(FIELD_VIEW),    INTENT(IN) :: YDGPV(:)      ! Gridded V-wind fields (IN)
 
 ! OUTPUT (note that views have intent(IN), i.e. the view itself is immutable, not the data)
-TYPE(FIELD_VIEW),   INTENT(IN)      :: YDSPSCALAR(:), YDSPVOR(:), YDSPDIV(:)
+TYPE(FIELD_VIEW), INTENT(IN) :: YDSPSCALAR(:) ! Spectral scalar fields (OUT)
+TYPE(FIELD_VIEW), INTENT(IN) :: YDSPVOR(:)    ! Spectral vorticity (OUT)
+TYPE(FIELD_VIEW), INTENT(IN) :: YDSPDIV(:)    ! Spectral divergence (OUT)
 
 REAL(KIND=JPHOOK) :: ZHOOK_HANDLE
 
