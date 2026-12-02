@@ -119,6 +119,11 @@ integer(kind=jpim) :: ndgl    ! Number of latitudes
 integer(kind=jpim), allocatable :: nloen(:) ! Number of points on each latitude
 logical :: luserpnm = .false. ! Use Belusov algorithm to compute RPNM array instead of per m
 logical :: luseflt = .false. ! Use fast legendre transforms
+#ifdef WITH_FFTW
+logical :: lusefftw = .true. ! Use FFTW-compatible library for Fourier transforms
+#else
+logical :: lusefftw = .false.
+#endif
 
 ! Extra inv_trans options
 logical :: lvordiv = .false. ! Compute vorticity and divergence in grid point space
@@ -241,6 +246,8 @@ if (VERSION == "gpu") then
   llacc = .true.
 #endif
 endif
+
+
 
 ! Setup
 call get_command_line_arguments(nsmax, cgrid, iters, iters_warmup, nfld, nlev, lvordiv, lscders, &
@@ -436,7 +443,7 @@ call gstats(1, 1)
 
 call gstats(2, 0)
 call setup_trans(ksmax=nsmax, kdgl=ndgl, kloen=nloen, ldsplit=.true., lduserpnm=luserpnm, &
-  &              lduseflt=luseflt)
+  &              lduseflt=luseflt, ldusefftw=lusefftw)
 call gstats(2, 1)
 
 call trans_inq(kspec2=nspec2, kspec2g=nspec2g, kgptot=ngptot, kgptotg=ngptotg)
@@ -477,6 +484,7 @@ if (verbosity >= 0 .and. myproc == 1) then
   write(nout,'("nspec2     ",i0)') nspec2
   write(nout,'("nspec2g    ",i0)') nspec2g
   write(nout,'("luseflt    ",l1)') luseflt
+  write(nout,'("lusefftw   ",l1)') lusefftw
   write(nout,'("nopt_mem_tr",i0)') nopt_mem_tr
   write(nout,'("lvordiv    ",l1)') lvordiv
   write(nout,'("lscders    ",l1)') lscders

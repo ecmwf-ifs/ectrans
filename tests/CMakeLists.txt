@@ -75,6 +75,21 @@ add_test( NAME ectrans_test_install
 
 add_subdirectory( trans/api )
 
+if( HAVE_FFT992 )
+  foreach( precision ${precisions} )
+    ecbuild_add_test(TARGET ectrans_test_bluestein_roundtrip_${precision}
+      SOURCES fft992/test_bluestein_roundtrip.F90
+      LIBS fft992_${precision} parkind_${precision}
+      LINKER_LANGUAGE Fortran
+      MPI 0
+      OMP 1
+    )
+    if( precision STREQUAL "sp" )
+      target_compile_definitions( ectrans_test_bluestein_roundtrip_${precision} PRIVATE HAVE_SP )
+    endif()
+  endforeach()
+endif()
+
 # --------------------------------------------------------------------------------------------------
 # Add adjoint tests
 # --------------------------------------------------------------------------------------------------
