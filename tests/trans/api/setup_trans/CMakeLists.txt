@@ -26,6 +26,10 @@ set( test_list
   ectrans_test_trans_api_setup_trans_write_read_legpoly
 )
 
+if( NOT HAVE_FFTW )
+  list( REMOVE_ITEM test_list ectrans_test_trans_api_setup_trans_all_fftw )
+endif()
+
 # Declare tests that WILL_FAIL
 set( will_fail_list
   ectrans_test_trans_api_setup_trans_odd_ndgl
