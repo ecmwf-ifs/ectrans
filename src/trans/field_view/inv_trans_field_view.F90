@@ -96,10 +96,6 @@ TYPE(IVSET_PTR), ALLOCATABLE :: IVSETSC_LIST(:)
 
 INTEGER(KIND=JPIM)          :: IFLDSPVOR
 INTEGER(KIND=JPIM)          :: JFLD, IFLD                             ! FIELD COUNTERS
-LOGICAL                     :: LLSCDERS                               ! INDICATING IF DERIVATIVES OF SCALAR VARIABLES ARE REQ.
-LOGICAL                     :: LLVORGP                                ! INDICATING IF GRID-POINT VORTICITY IS REQ.
-LOGICAL                     :: LLDIVGP                                ! INDICATING IF GRID-POINT DIVERGENCE IS REQ.
-LOGICAL                     :: LLUVDER                                ! INDICATING IF E-W DERIVATIVES OF U AND V ARE REQ.
 INTEGER(KIND=JPIM)          :: NPROMA, NBLK
 REAL(KIND=JPHOOK)           :: ZHOOK_HANDLE
 
@@ -111,11 +107,6 @@ NBLK                = GET_NBLK(YDGPU, YDGPV, YDGPSCALAR)
 
 IFLDSPVOR= 0
 JFLD= 0
-
-LLSCDERS  = .FALSE.
-LLVORGP = .FALSE.
-LLDIVGP = .FALSE.
-LLUVDER = .FALSE.
 
 ! 1. Vector fields transformation to grid space
 
