@@ -8,7 +8,8 @@
 ! nor does it submit to any jurisdiction.
 !
 
-SUBROUTINE GPNORM_TRANS(PGP,KFIELDS,KPROMA,PAVE,PMIN,PMAX,LDAVE_ONLY,KRESOL,LPGP_ON_GPU)
+SUBROUTINE GPNORM_TRANS(PGP, KFIELDS, KPROMA, PAVE, PMIN, PMAX, LDAVE_ONLY, KRESOL, &
+  &                     LPGP_ON_GPU, PAVE_DP)
 
 
 !**** *GPNORM_TRANS* - calculate grid-point norms
@@ -37,6 +38,7 @@ SUBROUTINE GPNORM_TRANS(PGP,KFIELDS,KPROMA,PAVE,PMIN,PMAX,LDAVE_ONLY,KRESOL,LPGP
 !     KRESOL      -  resolution tag (optional)
 !                    default assumes first defined resolution
 !     LPGP_ON_GPU -  unused on CPU; kept for interface compatibility
+!     PAVE_DP     - average in DP (output)
 !
 
 !     Author.
@@ -50,31 +52,31 @@ SUBROUTINE GPNORM_TRANS(PGP,KFIELDS,KPROMA,PAVE,PMIN,PMAX,LDAVE_ONLY,KRESOL,LPGP
 !        R. El Khatib 16-Sep-2019 merge with LAM code
 !     ------------------------------------------------------------------
 
-USE PARKIND1  ,ONLY : JPIM     ,JPRB
+USE PARKIND1, ONLY: JPIM, JPRB, JPRD
 
 !ifndef INTERFACE
 
-USE TPM_DIM         ,ONLY : R
-USE TPM_FIELDS      ,ONLY : F
-USE SET_RESOL_MOD   ,ONLY : SET_RESOL
-USE YOMHOOK         ,ONLY : LHOOK,   DR_HOOK,   JPHOOK
-USE GPNORM_TRANS_CTL_MOD, ONLY : GPNORM_TRANS_CTL
+USE TPM_DIM,              ONLY: R
+USE TPM_FIELDS,           ONLY: F
+USE SET_RESOL_MOD,        ONLY: SET_RESOL
+USE YOMHOOK,              ONLY: LHOOK, DR_HOOK, JPHOOK
+USE GPNORM_TRANS_CTL_MOD, ONLY: GPNORM_TRANS_CTL
 
 !endif INTERFACE
 
 IMPLICIT NONE
 
 ! Declaration of arguments
-
-REAL(KIND=JPRB)   ,INTENT(IN)    :: PGP(:,:,:)
-REAL(KIND=JPRB)   ,INTENT(OUT)   :: PAVE(:)
-REAL(KIND=JPRB)   ,INTENT(INOUT) :: PMIN(:)
-REAL(KIND=JPRB)   ,INTENT(INOUT) :: PMAX(:)
-INTEGER(KIND=JPIM),INTENT(IN)    :: KFIELDS
-INTEGER(KIND=JPIM),INTENT(IN)    :: KPROMA
-LOGICAL           ,INTENT(IN)    :: LDAVE_ONLY
-INTEGER(KIND=JPIM),OPTIONAL, INTENT(IN)  :: KRESOL
-LOGICAL           ,OPTIONAL, INTENT(IN)  :: LPGP_ON_GPU
+REAL(KIND=JPRB),    INTENT(IN)             :: PGP(:,:,:)
+INTEGER(KIND=JPIM), INTENT(IN)             :: KFIELDS
+INTEGER(KIND=JPIM), INTENT(IN)             :: KPROMA
+REAL(KIND=JPRB),    INTENT(OUT)            :: PAVE(:)
+REAL(KIND=JPRB),    INTENT(INOUT)          :: PMIN(:)
+REAL(KIND=JPRB),    INTENT(INOUT)          :: PMAX(:)
+LOGICAL,            INTENT(IN)             :: LDAVE_ONLY
+INTEGER(KIND=JPIM), INTENT(IN),   OPTIONAL :: KRESOL
+LOGICAL,            INTENT(IN),   OPTIONAL :: LPGP_ON_GPU
+REAL(KIND=JPRD),    INTENT(OUT),  OPTIONAL :: PAVE_DP(:)
 
 !ifndef INTERFACE
 
@@ -82,18 +84,18 @@ LOGICAL           ,OPTIONAL, INTENT(IN)  :: LPGP_ON_GPU
 REAL(KIND=JPHOOK) :: ZHOOK_HANDLE
 
 !     ------------------------------------------------------------------
-IF (LHOOK) CALL DR_HOOK('GPNORM_TRANS',0,ZHOOK_HANDLE)
+
+IF (LHOOK) CALL DR_HOOK('GPNORM_TRANS', 0, ZHOOK_HANDLE)
 
 ! Set current resolution
 CALL SET_RESOL(KRESOL)
 
-CALL GPNORM_TRANS_CTL(PGP,KFIELDS,KPROMA,PAVE,PMIN,PMAX,LDAVE_ONLY,F%RW)
+CALL GPNORM_TRANS_CTL(PGP, KFIELDS, KPROMA, PAVE, PMIN, PMAX, LDAVE_ONLY, F%RW, PAVE_DP=PAVE_DP)
 
-IF (LHOOK) CALL DR_HOOK('GPNORM_TRANS',1,ZHOOK_HANDLE)
+IF (LHOOK) CALL DR_HOOK('GPNORM_TRANS', 1, ZHOOK_HANDLE)
 
 !     ------------------------------------------------------------------
 
 !endif INTERFACE
-
 
 END SUBROUTINE GPNORM_TRANS
