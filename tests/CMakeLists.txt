@@ -167,6 +167,14 @@ if( TARGET ectrans-benchmark-gpu-sp )
   list( APPEND benchmarks ectrans-benchmark-gpu-sp )
 endif()
 
+set( fft_backends "" )
+if( HAVE_FFTW )
+  list( APPEND fft_backends fftw )
+endif()
+if( HAVE_FFT992 )
+  list( APPEND fft_backends fft992 )
+endif()
+
 foreach( benchmark ${benchmarks} )
   if( benchmark MATCHES "ectrans-benchmark-cpu" )
     list( APPEND ectrans_update_reference_benchmarks ${benchmark} )
@@ -211,139 +219,144 @@ foreach( benchmark ${benchmarks} )
       endif()
 
       foreach( callmode 1 2 )
+        foreach( fft_backend ${fft_backends} )
+          # Base arguments -> 2 iterations, memory consumption/pinning information, spectral norms, and
+          # verbose output
+          set( t 47 )
+          set( grid O48 )
+          set( niter 2 )
+          set( base_args --truncation ${t} --grid ${grid} --callmode ${callmode} --niter ${niter} --niter-checksums ${niter} --meminfo --norms -v )
+          set (base_title "${benchmark}_T${t}_${grid}_mpi${mpi}_omp${omp}_callmode${callmode}_${fft_backend}")
 
-        # Base arguments -> 2 iterations, memory consumption/pinning information, spectral norms, and
-        # verbose output
-        set( t 47 )
-        set( grid O48 )
-        set( niter 2 )
-        set( base_args --truncation ${t} --grid ${grid} --callmode ${callmode} --niter ${niter} --niter-checksums ${niter} --meminfo --norms -v )
-        set (base_title "${benchmark}_T${t}_${grid}_mpi${mpi}_omp${omp}_callmode${callmode}")
+          if( fft_backend STREQUAL "fft992" )
+            set( base_args ${base_args} --fft992 )
+          endif()
 
-        # Check it works with 0 3D scalar fields
-        set( test_name ${base_title}_nfld0 )
-        ecbuild_add_test( TARGET ${test_name}
-            COMMAND ${benchmark}
-            ARGS ${base_args} --nfld 0 --check 100 --callmode ${callmode} --dump-checksums ${checksums_dir}/${test_name}.checksums
-            MPI ${mpi}
-            OMP ${omp}
-        )
-        ectrans_set_test_properties( ${test_name} )
-        ectrans_checksum_reference_name( reference_name ${benchmark} T${t} ${grid} nfld0 nlev1 niter${niter} scders0 uvders0 vordiv0 flt0 )
-        ectrans_add_checksum_reference_tests( ${test_name} ${reference_name} )
-
-        # Check it works with 10 3D scalar fields and 20 levels
-        set( test_name ${base_title}_nfld10_nlev20 )
-        ecbuild_add_test( TARGET ${test_name}
-            COMMAND ${benchmark}
-            ARGS ${base_args} --nfld 10 --nlev 20 --check 100 --dump-checksums ${checksums_dir}/${test_name}.checksums
-            MPI ${mpi}
-            OMP ${omp}
-        )
-        ectrans_set_test_properties( ${test_name} )
-        ectrans_checksum_reference_name( reference_name ${benchmark} T${t} ${grid} nfld10 nlev20 niter${niter} scders0 uvders0 vordiv0 flt0 )
-        ectrans_add_checksum_reference_tests( ${test_name} ${reference_name} )
-
-        # Check it works with 10 3D scalar fields, 20 levels, and derivatives
-        set( test_name ${base_title}_nfld10_nlev20_derivatives )
-        ecbuild_add_test( TARGET ${test_name}
-            COMMAND ${benchmark}
-            ARGS ${base_args} --nfld 10 --nlev 20 --scders --uvders --check 100 --dump-checksums ${checksums_dir}/${test_name}.checksums
-            MPI ${mpi}
-            OMP ${omp}
-        )
-        ectrans_set_test_properties( ${test_name} )
-        ectrans_checksum_reference_name( reference_name ${benchmark} T${t} ${grid} nfld10 nlev20 niter${niter} scders1 uvders1 vordiv0 flt0 )
-        ectrans_add_checksum_reference_tests( ${test_name} ${reference_name} )
-        # Check it works with 10 3D scalar fields, 20 levels, and vordiv in grid point space
-        set( test_name ${base_title}_nfld10_nlev20_vordiv )
-        ecbuild_add_test( TARGET ${test_name}
-            COMMAND ${benchmark}
-            ARGS ${base_args} --nfld 10 --nlev 20 --vordiv --check 100 --dump-checksums ${checksums_dir}/${test_name}.checksums
-            MPI ${mpi}
-            OMP ${omp}
-        )
-        ectrans_set_test_properties( ${test_name} )
-        ectrans_checksum_reference_name( reference_name ${benchmark} T${t} ${grid} nfld10 nlev20 niter${niter} scders0 uvders0 vordiv1 flt0 )
-        ectrans_add_checksum_reference_tests( ${test_name} ${reference_name} )
-
-        # Check it works with 10 3D scalar fields, 20 levels, and NPROMA=16
-        set( test_name ${base_title}_nfld10_nlev20_nproma16 )
-        ecbuild_add_test( TARGET ${test_name}
-            COMMAND ${benchmark}
-            ARGS ${base_args} --nfld 10 --nlev 20 --nproma 16 --check 100 --dump-checksums ${checksums_dir}/${test_name}.checksums
-            MPI ${mpi}
-            OMP ${omp}
-        )
-        ectrans_set_test_properties( ${test_name} )
-        ectrans_checksum_reference_name( reference_name ${benchmark} T${t} ${grid} nfld10 nlev20 niter${niter} scders0 uvders0 vordiv0 flt0 )
-        ectrans_add_checksum_reference_tests( ${test_name} ${reference_name} )
-
-        # Check it works with --keep-pgp-arrays-on-device (gpu only). This flag is incompatible
-        # with --dump-checksums (grid-point data is not synced to the host), so correctness here
-        # relies solely on --check against the spectral-space round-trip error.
-        if( ${benchmark} MATCHES "gpu" )
-          set( test_name ${base_title}_nfld10_nlev20_pgp_on_gpu )
+          # Check it works with 0 3D scalar fields
+          set( test_name ${base_title}_nfld0 )
           ecbuild_add_test( TARGET ${test_name}
               COMMAND ${benchmark}
-              ARGS ${base_args} --nfld 10 --nlev 20 --keep-pgp-arrays-on-device --check 100
+              ARGS ${base_args} --nfld 0 --check 100 --callmode ${callmode} --dump-checksums ${checksums_dir}/${test_name}.checksums
               MPI ${mpi}
               OMP ${omp}
           )
           ectrans_set_test_properties( ${test_name} )
+          ectrans_checksum_reference_name( reference_name ${benchmark} T${t} ${grid} nfld0 nlev1 niter${niter} scders0 uvders0 vordiv0 flt0 )
+          ectrans_add_checksum_reference_tests( ${test_name} ${reference_name} )
 
-          set( test_name ${base_title}_nfld10_nlev20_psp_on_gpu )
+          # Check it works with 10 3D scalar fields and 20 levels
+          set( test_name ${base_title}_nfld10_nlev20 )
           ecbuild_add_test( TARGET ${test_name}
               COMMAND ${benchmark}
-              ARGS ${base_args} --nfld 10 --nlev 20 --keep-psp-arrays-on-device
-              MPI ${mpi}
-              OMP ${omp}
-          )
-          ectrans_set_test_properties( ${test_name} )
-        endif()
-
-        # Check it works with LALLOPERM=F (cpu only)
-        if( ${benchmark} MATCHES "cpu" )
-          set( test_name ${base_title}_lalloperm_f )
-          ecbuild_add_test( TARGET ${test_name}
-              COMMAND ${benchmark}
-              ARGS ${base_args} --nfld 10 --nlev 20 --deallocate-foubuf-temps --check 100 --dump-checksums ${checksums_dir}/${test_name}.checksums
+              ARGS ${base_args} --nfld 10 --nlev 20 --check 100 --dump-checksums ${checksums_dir}/${test_name}.checksums
               MPI ${mpi}
               OMP ${omp}
           )
           ectrans_set_test_properties( ${test_name} )
           ectrans_checksum_reference_name( reference_name ${benchmark} T${t} ${grid} nfld10 nlev20 niter${niter} scders0 uvders0 vordiv0 flt0 )
           ectrans_add_checksum_reference_tests( ${test_name} ${reference_name} )
-        endif()
 
-        # Check it works with 10 3D scalar fields, 20 levels, and NPROMATR=20 (feature only works for CPU)
-        if( ${benchmark} MATCHES "cpu" AND ${callmode} MATCHES "1" )
-          set( test_name ${base_title}_nfld10_nlev20_npromatr20 )
+          # Check it works with 10 3D scalar fields, 20 levels, and derivatives
+          set( test_name ${base_title}_nfld10_nlev20_derivatives )
           ecbuild_add_test( TARGET ${test_name}
               COMMAND ${benchmark}
-              ARGS ${base_args} --nfld 10 --nlev 20 --npromatr 20 --check 100 --dump-checksums ${checksums_dir}/${test_name}.checksums
+              ARGS ${base_args} --nfld 10 --nlev 20 --scders --uvders --check 100 --dump-checksums ${checksums_dir}/${test_name}.checksums
+              MPI ${mpi}
+              OMP ${omp}
+          )
+          ectrans_set_test_properties( ${test_name} )
+          ectrans_checksum_reference_name( reference_name ${benchmark} T${t} ${grid} nfld10 nlev20 niter${niter} scders1 uvders1 vordiv0 flt0 )
+          ectrans_add_checksum_reference_tests( ${test_name} ${reference_name} )
+          # Check it works with 10 3D scalar fields, 20 levels, and vordiv in grid point space
+          set( test_name ${base_title}_nfld10_nlev20_vordiv )
+          ecbuild_add_test( TARGET ${test_name}
+              COMMAND ${benchmark}
+              ARGS ${base_args} --nfld 10 --nlev 20 --vordiv --check 100 --dump-checksums ${checksums_dir}/${test_name}.checksums
+              MPI ${mpi}
+              OMP ${omp}
+          )
+          ectrans_set_test_properties( ${test_name} )
+          ectrans_checksum_reference_name( reference_name ${benchmark} T${t} ${grid} nfld10 nlev20 niter${niter} scders0 uvders0 vordiv1 flt0 )
+          ectrans_add_checksum_reference_tests( ${test_name} ${reference_name} )
+
+          # Check it works with 10 3D scalar fields, 20 levels, and NPROMA=16
+          set( test_name ${base_title}_nfld10_nlev20_nproma16 )
+          ecbuild_add_test( TARGET ${test_name}
+              COMMAND ${benchmark}
+              ARGS ${base_args} --nfld 10 --nlev 20 --nproma 16 --check 100 --dump-checksums ${checksums_dir}/${test_name}.checksums
               MPI ${mpi}
               OMP ${omp}
           )
           ectrans_set_test_properties( ${test_name} )
           ectrans_checksum_reference_name( reference_name ${benchmark} T${t} ${grid} nfld10 nlev20 niter${niter} scders0 uvders0 vordiv0 flt0 )
           ectrans_add_checksum_reference_tests( ${test_name} ${reference_name} )
-        endif()
 
-        if( ${benchmark} MATCHES "cpu" )
-          # Check it works with 10 3D scalar fields, 20 levels, and the fast Legendre tranform (CPU only)
-          # TODO: Find out why the FLT gives so much higher errors
-          set( test_name ${base_title}_nfld10_nlev20_flt )
-          ecbuild_add_test( TARGET ${test_name}
-              COMMAND ${benchmark}
-              ARGS ${base_args} --nfld 10 --nlev 20 --flt --check 1000000 --dump-checksums ${checksums_dir}/${test_name}.checksums
-              MPI ${mpi}
-              OMP ${omp}
-          )
-          ectrans_set_test_properties( ${test_name} )
-          ectrans_checksum_reference_name( reference_name ${benchmark} T${t} ${grid} nfld10 nlev20 niter${niter} scders0 uvders0 vordiv0 flt1 )
-          ectrans_add_checksum_reference_tests( ${test_name} ${reference_name} )
-        endif()
+          # Check it works with --keep-pgp-arrays-on-device (gpu only). This flag is incompatible
+          # with --dump-checksums (grid-point data is not synced to the host), so correctness here
+          # relies solely on --check against the spectral-space round-trip error.
+          if( ${benchmark} MATCHES "gpu" )
+            set( test_name ${base_title}_nfld10_nlev20_pgp_on_gpu )
+            ecbuild_add_test( TARGET ${test_name}
+                COMMAND ${benchmark}
+                ARGS ${base_args} --nfld 10 --nlev 20 --keep-pgp-arrays-on-device --check 100
+                MPI ${mpi}
+                OMP ${omp}
+            )
+            ectrans_set_test_properties( ${test_name} )
+
+            set( test_name ${base_title}_nfld10_nlev20_psp_on_gpu )
+            ecbuild_add_test( TARGET ${test_name}
+                COMMAND ${benchmark}
+                ARGS ${base_args} --nfld 10 --nlev 20 --keep-psp-arrays-on-device
+                MPI ${mpi}
+                OMP ${omp}
+            )
+            ectrans_set_test_properties( ${test_name} )
+          endif()
+
+          # Check it works with LALLOPERM=F (cpu only)
+          if( ${benchmark} MATCHES "cpu" )
+            set( test_name ${base_title}_lalloperm_f )
+            ecbuild_add_test( TARGET ${test_name}
+                COMMAND ${benchmark}
+                ARGS ${base_args} --nfld 10 --nlev 20 --deallocate-foubuf-temps --check 100 --dump-checksums ${checksums_dir}/${test_name}.checksums
+                MPI ${mpi}
+                OMP ${omp}
+            )
+            ectrans_set_test_properties( ${test_name} )
+            ectrans_checksum_reference_name( reference_name ${benchmark} T${t} ${grid} nfld10 nlev20 niter${niter} scders0 uvders0 vordiv0 flt0 )
+            ectrans_add_checksum_reference_tests( ${test_name} ${reference_name} )
+          endif()
+
+          # Check it works with 10 3D scalar fields, 20 levels, and NPROMATR=20 (feature only works for CPU)
+          if( ${benchmark} MATCHES "cpu" AND ${callmode} MATCHES "1" )
+            set( test_name ${base_title}_nfld10_nlev20_npromatr20 )
+            ecbuild_add_test( TARGET ${test_name}
+                COMMAND ${benchmark}
+                ARGS ${base_args} --nfld 10 --nlev 20 --npromatr 20 --check 100 --dump-checksums ${checksums_dir}/${test_name}.checksums
+                MPI ${mpi}
+                OMP ${omp}
+            )
+            ectrans_set_test_properties( ${test_name} )
+            ectrans_checksum_reference_name( reference_name ${benchmark} T${t} ${grid} nfld10 nlev20 niter${niter} scders0 uvders0 vordiv0 flt0 )
+            ectrans_add_checksum_reference_tests( ${test_name} ${reference_name} )
+          endif()
+
+          if( ${benchmark} MATCHES "cpu" )
+            # Check it works with 10 3D scalar fields, 20 levels, and the fast Legendre tranform (CPU only)
+            # TODO: Find out why the FLT gives so much higher errors
+            set( test_name ${base_title}_nfld10_nlev20_flt )
+            ecbuild_add_test( TARGET ${test_name}
+                COMMAND ${benchmark}
+                ARGS ${base_args} --nfld 10 --nlev 20 --flt --check 1000000 --dump-checksums ${checksums_dir}/${test_name}.checksums
+                MPI ${mpi}
+                OMP ${omp}
+            )
+            ectrans_set_test_properties( ${test_name} )
+            ectrans_checksum_reference_name( reference_name ${benchmark} T${t} ${grid} nfld10 nlev20 niter${niter} scders0 uvders0 vordiv0 flt1 )
+            ectrans_add_checksum_reference_tests( ${test_name} ${reference_name} )
+          endif()
+        endforeach()
       endforeach()
     endforeach()
   endforeach()
@@ -504,101 +517,106 @@ if( HAVE_ETRANS )
         list( APPEND nthreads 8 )
       endif()
 
-      # Base arguments -> nlat x nlon, 2 iterations, memory consumption/pinning information,
-      # spectral norms, and verbose output
-      set( base_args --nlon ${nlon} --nlat ${nlat} --niter ${niter} --niter-checksums ${niter} --meminfo --norms -v )
-
       foreach( mpi ${ntasks} )
         foreach( omp ${nthreads} )
-          # This test suite assumes a 4-core machine (e.g. Github runner) so we don't want to
-          # oversubscribe the cores
-          if( "${mpi}" STREQUAL "4" AND "${omp}" GREATER "1" )
-            continue()
-          endif()
+          foreach( fft_backend ${fft_backends} )
+            # This test suite assumes a 4-core machine (e.g. Github runner) so we don't want to
+            # oversubscribe the cores
+            if( "${mpi}" STREQUAL "4" AND "${omp}" GREATER "1" )
+              continue()
+            endif()
 
-          set(base_title "${benchmark}_${nlon}x${nlat}_mpi${mpi}_omp${omp}" )
+            set(base_title "${benchmark}_${nlon}x${nlat}_mpi${mpi}_omp${omp}_${fft_backend}" )
 
-          set( test_name ${base_title}_nfld0 )
-          ecbuild_add_test( TARGET ${test_name}
-              COMMAND ectrans-lam-benchmark-cpu-${prec} ARGS ${base_args} --nfld 0 --dump-checksums ${checksums_dir}/${test_name}.checksums
-              MPI ${mpi}
-              OMP ${omp}
-          )
-          ectrans_set_test_properties( ${test_name} )
-          ectrans_checksum_reference_name( reference_name ${benchmark} LAM ${nlon}x${nlat} nfld0 nlev1 niter${niter} scders0 uvders0 vordiv0 flt0 )
-          ectrans_add_checksum_reference_tests( ${test_name} ${reference_name} )
+            # Base arguments -> nlat x nlon, 2 iterations, memory consumption/pinning information,
+            # spectral norms, and verbose output
+            set( base_args --nlon ${nlon} --nlat ${nlat} --niter ${niter} --niter-checksums ${niter} --meminfo --norms -v )
 
-          set( test_name ${base_title}_nfld10 )
-          ecbuild_add_test( TARGET ${test_name}
-              COMMAND ectrans-lam-benchmark-cpu-${prec} ARGS ${base_args} --nfld 10 --dump-checksums ${checksums_dir}/${test_name}.checksums
-              MPI ${mpi}
-              OMP ${omp}
-          )
-          ectrans_set_test_properties( ${test_name} )
-          ectrans_checksum_reference_name( reference_name ${benchmark} LAM ${nlon}x${nlat} nfld10 nlev1 niter${niter} scders0 uvders0 vordiv0 flt0 )
-          ectrans_add_checksum_reference_tests( ${test_name} ${reference_name} )
+            if( fft_backend STREQUAL "fft992" )
+              set( base_args ${base_args} --fft992 )
+            endif()
 
-          set( test_name ${base_title}_nfld10_nlev20 )
-          ecbuild_add_test( TARGET ${test_name}
-              COMMAND ectrans-lam-benchmark-cpu-${prec} ARGS ${base_args} --nfld 10 --nlev 20 --dump-checksums ${checksums_dir}/${test_name}.checksums
-              MPI ${mpi}
-              OMP ${omp}
-          )
-          ectrans_set_test_properties( ${test_name} )
-          ectrans_checksum_reference_name( reference_name ${benchmark} LAM ${nlon}x${nlat} nfld10 nlev20 niter${niter} scders0 uvders0 vordiv0 flt0 )
-          ectrans_add_checksum_reference_tests( ${test_name} ${reference_name} )
+            set( test_name ${base_title}_nfld0 )
+            ecbuild_add_test( TARGET ${test_name}
+                COMMAND ectrans-lam-benchmark-cpu-${prec} ARGS ${base_args} --nfld 0 --dump-checksums ${checksums_dir}/${test_name}.checksums
+                MPI ${mpi}
+                OMP ${omp}
+            )
+            ectrans_set_test_properties( ${test_name} )
+            ectrans_checksum_reference_name( reference_name ${benchmark} LAM ${nlon}x${nlat} nfld0 nlev1 niter${niter} scders0 uvders0 vordiv0 flt0 )
+            ectrans_add_checksum_reference_tests( ${test_name} ${reference_name} )
 
-          set( test_name ${base_title}_nfld10_nlev20_scders )
-          ecbuild_add_test( TARGET ${test_name}
-              COMMAND ectrans-lam-benchmark-cpu-${prec} ARGS ${base_args} --nfld 10 --nlev 20 --scders --dump-checksums ${checksums_dir}/${test_name}.checksums
-              MPI ${mpi}
-              OMP ${omp}
-          )
-          ectrans_set_test_properties(  ${test_name} )
-          ectrans_checksum_reference_name( reference_name ${benchmark} LAM ${nlon}x${nlat} nfld10 nlev20 niter${niter} scders1 uvders0 vordiv0 flt0 )
-          ectrans_add_checksum_reference_tests( ${test_name} ${reference_name} )
+            set( test_name ${base_title}_nfld10 )
+            ecbuild_add_test( TARGET ${test_name}
+                COMMAND ectrans-lam-benchmark-cpu-${prec} ARGS ${base_args} --nfld 10 --dump-checksums ${checksums_dir}/${test_name}.checksums
+                MPI ${mpi}
+                OMP ${omp}
+            )
+            ectrans_set_test_properties( ${test_name} )
+            ectrans_checksum_reference_name( reference_name ${benchmark} LAM ${nlon}x${nlat} nfld10 nlev1 niter${niter} scders0 uvders0 vordiv0 flt0 )
+            ectrans_add_checksum_reference_tests( ${test_name} ${reference_name} )
 
-          set( test_name ${base_title}_nfld10_nlev20_vordiv )
-          ecbuild_add_test( TARGET ${test_name}
-              COMMAND ectrans-lam-benchmark-cpu-${prec} ARGS ${base_args} --nfld 10 --nlev 20 --vordiv --dump-checksums ${checksums_dir}/${test_name}.checksums
-              MPI ${mpi}
-              OMP ${omp}
-          )
-          ectrans_set_test_properties( ${test_name} )
-          ectrans_checksum_reference_name( reference_name ${benchmark} LAM ${nlon}x${nlat} nfld10 nlev20 niter${niter} scders0 uvders0 vordiv1 flt0 )
-          ectrans_add_checksum_reference_tests( ${test_name} ${reference_name} )
+            set( test_name ${base_title}_nfld10_nlev20 )
+            ecbuild_add_test( TARGET ${test_name}
+                COMMAND ectrans-lam-benchmark-cpu-${prec} ARGS ${base_args} --nfld 10 --nlev 20 --dump-checksums ${checksums_dir}/${test_name}.checksums
+                MPI ${mpi}
+                OMP ${omp}
+            )
+            ectrans_set_test_properties( ${test_name} )
+            ectrans_checksum_reference_name( reference_name ${benchmark} LAM ${nlon}x${nlat} nfld10 nlev20 niter${niter} scders0 uvders0 vordiv0 flt0 )
+            ectrans_add_checksum_reference_tests( ${test_name} ${reference_name} )
 
-          set( test_name ${base_title}_nfld10_nlev20_vordiv_uvders )
-          ecbuild_add_test( TARGET ${test_name}
-              COMMAND ectrans-lam-benchmark-cpu-${prec} ARGS ${base_args} --nfld 10 --nlev 20 --vordiv --uvders --dump-checksums ${checksums_dir}/${test_name}.checksums
-              MPI ${mpi}
-              OMP ${omp}
-          )
-          ectrans_set_test_properties( ${test_name} )
-          ectrans_checksum_reference_name( reference_name ${benchmark} LAM ${nlon}x${nlat} nfld10 nlev20 niter${niter} scders0 uvders1 vordiv1 flt0 )
-          ectrans_add_checksum_reference_tests( ${test_name} ${reference_name} )
+            set( test_name ${base_title}_nfld10_nlev20_scders )
+            ecbuild_add_test( TARGET ${test_name}
+                COMMAND ectrans-lam-benchmark-cpu-${prec} ARGS ${base_args} --nfld 10 --nlev 20 --scders --dump-checksums ${checksums_dir}/${test_name}.checksums
+                MPI ${mpi}
+                OMP ${omp}
+            )
+            ectrans_set_test_properties(  ${test_name} )
+            ectrans_checksum_reference_name( reference_name ${benchmark} LAM ${nlon}x${nlat} nfld10 nlev20 niter${niter} scders1 uvders0 vordiv0 flt0 )
+            ectrans_add_checksum_reference_tests( ${test_name} ${reference_name} )
 
-          set( test_name ${base_title}_nfld10_nlev20_nproma16 )
-          ecbuild_add_test( TARGET ${test_name}
-              COMMAND ectrans-lam-benchmark-cpu-${prec} ARGS ${base_args} --nfld 10 --nlev 20 --nproma 16 --dump-checksums ${checksums_dir}/${test_name}.checksums
-              MPI ${mpi}
-              OMP ${omp}
-          )
-          ectrans_set_test_properties( ${test_name} )
-          ectrans_checksum_reference_name( reference_name ${benchmark} LAM ${nlon}x${nlat} nfld10 nlev20 niter${niter} scders0 uvders0 vordiv0 flt0 )
-          ectrans_add_checksum_reference_tests( ${test_name} ${reference_name} )
+            set( test_name ${base_title}_nfld10_nlev20_vordiv )
+            ecbuild_add_test( TARGET ${test_name}
+                COMMAND ectrans-lam-benchmark-cpu-${prec} ARGS ${base_args} --nfld 10 --nlev 20 --vordiv --dump-checksums ${checksums_dir}/${test_name}.checksums
+                MPI ${mpi}
+                OMP ${omp}
+            )
+            ectrans_set_test_properties( ${test_name} )
+            ectrans_checksum_reference_name( reference_name ${benchmark} LAM ${nlon}x${nlat} nfld10 nlev20 niter${niter} scders0 uvders0 vordiv1 flt0 )
+            ectrans_add_checksum_reference_tests( ${test_name} ${reference_name} )
 
-          # Check it works with LALLOPERM=F (cpu only)
-          set( test_name ${base_title}_lalloperm_f )
-          ecbuild_add_test( TARGET ${test_name}
-              COMMAND ectrans-lam-benchmark-cpu-${prec} ARGS ${base_args} --nfld 10 --nlev 20 --nproma 16 --deallocate-foubuf-temps --dump-checksums ${checksums_dir}/${test_name}.checksums
-              MPI ${mpi}
-              OMP ${omp}
-          )
-          ectrans_set_test_properties( ${test_name} )
-          ectrans_checksum_reference_name( reference_name ${benchmark} LAM ${nlon}x${nlat} nfld10 nlev20 niter${niter} scders0 uvders0 vordiv0 flt0 )
-          ectrans_add_checksum_reference_tests( ${test_name} ${reference_name} )
+            set( test_name ${base_title}_nfld10_nlev20_vordiv_uvders )
+            ecbuild_add_test( TARGET ${test_name}
+                COMMAND ectrans-lam-benchmark-cpu-${prec} ARGS ${base_args} --nfld 10 --nlev 20 --vordiv --uvders --dump-checksums ${checksums_dir}/${test_name}.checksums
+                MPI ${mpi}
+                OMP ${omp}
+            )
+            ectrans_set_test_properties( ${test_name} )
+            ectrans_checksum_reference_name( reference_name ${benchmark} LAM ${nlon}x${nlat} nfld10 nlev20 niter${niter} scders0 uvders1 vordiv1 flt0 )
+            ectrans_add_checksum_reference_tests( ${test_name} ${reference_name} )
 
+            set( test_name ${base_title}_nfld10_nlev20_nproma16 )
+            ecbuild_add_test( TARGET ${test_name}
+                COMMAND ectrans-lam-benchmark-cpu-${prec} ARGS ${base_args} --nfld 10 --nlev 20 --nproma 16 --dump-checksums ${checksums_dir}/${test_name}.checksums
+                MPI ${mpi}
+                OMP ${omp}
+            )
+            ectrans_set_test_properties( ${test_name} )
+            ectrans_checksum_reference_name( reference_name ${benchmark} LAM ${nlon}x${nlat} nfld10 nlev20 niter${niter} scders0 uvders0 vordiv0 flt0 )
+            ectrans_add_checksum_reference_tests( ${test_name} ${reference_name} )
+
+            # Check it works with LALLOPERM=F (cpu only)
+            set( test_name ${base_title}_lalloperm_f )
+            ecbuild_add_test( TARGET ${test_name}
+                COMMAND ectrans-lam-benchmark-cpu-${prec} ARGS ${base_args} --nfld 10 --nlev 20 --nproma 16 --deallocate-foubuf-temps --dump-checksums ${checksums_dir}/${test_name}.checksums
+                MPI ${mpi}
+                OMP ${omp}
+            )
+            ectrans_set_test_properties( ${test_name} )
+            ectrans_checksum_reference_name( reference_name ${benchmark} LAM ${nlon}x${nlat} nfld10 nlev20 niter${niter} scders0 uvders0 vordiv0 flt0 )
+            ectrans_add_checksum_reference_tests( ${test_name} ${reference_name} )
+          endforeach()
         endforeach()
       endforeach()
     endif()

@@ -110,6 +110,7 @@ USE TPM_GEN,               ONLY: NOUT, MSETUP0, NCUR_RESOL, NDEF_RESOL, NMAX_RES
 USE TPM_DIM,               ONLY: R
 USE TPM_DISTR,             ONLY: D, NPROC, MYSETW
 USE TPM_GEOMETRY,          ONLY: G
+USE TPM_FFT,               ONLY: TFFT, JP_FFT_BACKEND_FFTW, JP_FFT_BACKEND_FFT992
 #ifdef WITH_FFT992
 USE TPM_FFT992,            ONLY: T992, FFT992_RESOL
 USE BLUESTEIN_MOD,         ONLY: BLUESTEIN_INIT
@@ -181,14 +182,6 @@ ENDIF
 LLP1 = NPRINTLEV>0
 LLP2 = NPRINTLEV>1
 IF(LLP1) WRITE(NOUT,*) '=== ENTER ROUTINE SETUP_TRANS ==='
-IF(LLP1) THEN
-  IF (JPRB == JPRD) THEN
-    WRITE(NOUT,'(A)') "CPU double precision version"
-  ELSE
-    WRITE(NOUT,'(A)') "CPU single precision version"
-  ENDIF
-  WRITE(NOUT,'(A)')
-ENDIF
 
 ! Allocate resolution dependent structures
 IDEF_RESOL = NMAX_RESOL + 1
@@ -249,9 +242,7 @@ S%LUSEFLT=.FALSE. ! Use fast legendre transforms
 #ifdef WITH_FFTW
 TW%LALL_FFTW=.FALSE. ! transform fields one at a time
 #endif
-#ifdef WITH_FFT992
-T992%LFFT992=.FALSE.
-#endif
+TFFT%IFFT_BACKEND = JP_FFT_BACKEND_FFTW
 LLSPSETUPONLY = .FALSE. ! Only create distributed spectral setup
 S%LDLL = .FALSE. ! use mapping to/from second set of latitudes
 S%LSHIFTLL = .FALSE. ! shift output lat-lon by 0.5dx, 0.5dy
@@ -357,11 +348,19 @@ IF(PRESENT(LDPNMONLY)) THEN
 ENDIF
 
 IF(PRESENT(LDUSEFFTW)) THEN
-#ifndef WITH_FFTW
-  IF(LDUSEFFTW) THEN
+  IF (LDUSEFFTW) THEN
+#ifdef WITH_FFTW
+    TFFT%IFFT_BACKEND = JP_FFT_BACKEND_FFTW
+#else
     CALL ABORT_TRANS('SETUP_TRANS: FFTW backend requested but FFTW is not enabled in this build')
-  ENDIF
 #endif
+  ELSE
+#ifdef WITH_FFT992
+    TFFT%IFFT_BACKEND = JP_FFT_BACKEND_FFT992
+#else
+    CALL ABORT_TRANS('SETUP_TRANS: non-FFTW backend requested but FFT992 is not enabled in this build')
+#endif
+  ENDIF
 ENDIF
 
 ! Setup distribution independent dimensions
@@ -443,44 +442,51 @@ IF( .NOT.LLSPSETUPONLY ) THEN
 
 ! Initialize Fast Fourier Transform package
   IF (.NOT. D%LCPNMONLY .AND. .NOT. D%LGRIDONLY) THEN
+    IF (TFFT%IFFT_BACKEND == JP_FFT_BACKEND_FFTW) THEN
 #ifdef WITH_FFTW
-    CALL INIT_PLANS_FFTW(R%NDLON+R%NNOEXTZL)
-#elif defined(WITH_FFT992)
-    ALLOCATE(T992%TRIGS(R%NDLON+R%NNOEXTZL,D%NDGL_FS))
-    ALLOCATE(T992%NFAX(19,D%NDGL_FS))
-    ALLOCATE(T992%LUSEFFT992(D%NDGL_FS))
-    T992%LFFT992=.TRUE.
-    T992%LUSEFFT992(:)=.FALSE.
-    T992%LBLUESTEIN=.FALSE.
-    ILATS=0
-    DO JGL=1,D%NDGL_FS
-      IGLG = D%NPTRLS(MYSETW)+JGL-1
-      IF (G%NLOEN(IGLG)+R%NNOEXTZL > 1) THEN
-        CALL SET99B(T992%TRIGS(1,JGL),T992%NFAX(1,JGL),G%NLOEN(IGLG)+R%NNOEXTZL,T992%LUSEFFT992(JGL))
-        IF(.NOT.T992%LUSEFFT992(JGL)) THEN
-          ILATS=ILATS+1
-          T992%LBLUESTEIN=.TRUE.
-        ENDIF
-      ENDIF
-    ENDDO
-
-    IF( ILATS > 0 ) THEN
-      T992%TB%NDLON = R%NDLON+R%NNOEXTZL
-      T992%TB%NLAT_COUNT = ILATS
-      ALLOCATE(T992%TB%NLATS(ILATS))
-      ILATS = 0
+      CALL INIT_PLANS_FFTW(R%NDLON+R%NNOEXTZL)
+#else
+      CALL ABORT_TRANS('SETUP_TRANS: FFTW backend requested but FFTW is not enabled in this build')
+#endif
+    ELSEIF (TFFT%IFFT_BACKEND == JP_FFT_BACKEND_FFT992) THEN
+#ifdef WITH_FFT992
+      ALLOCATE(T992%TRIGS(R%NDLON+R%NNOEXTZL,D%NDGL_FS))
+      ALLOCATE(T992%NFAX(19,D%NDGL_FS))
+      ALLOCATE(T992%LUSEFFT992(D%NDGL_FS))
+      T992%LUSEFFT992(:)=.FALSE.
+      T992%LBLUESTEIN=.FALSE.
+      ILATS=0
       DO JGL=1,D%NDGL_FS
         IGLG = D%NPTRLS(MYSETW)+JGL-1
-        IF (G%NLOEN(IGLG)+R%NNOEXTZL > 1 .AND. .NOT.T992%LUSEFFT992(JGL)) THEN
-          ILATS = ILATS+1
-          T992%TB%NLATS(ILATS) = G%NLOEN(IGLG)+R%NNOEXTZL
+        IF (G%NLOEN(IGLG)+R%NNOEXTZL > 1) THEN
+          CALL SET99B(T992%TRIGS(1,JGL),T992%NFAX(1,JGL),G%NLOEN(IGLG)+R%NNOEXTZL,T992%LUSEFFT992(JGL))
+          IF(.NOT.T992%LUSEFFT992(JGL)) THEN
+            ILATS=ILATS+1
+            T992%LBLUESTEIN=.TRUE.
+          ENDIF
         ENDIF
       ENDDO
-      CALL BLUESTEIN_INIT(T992%TB)
-    ENDIF
+
+      IF( ILATS > 0 ) THEN
+        T992%TB%NDLON = R%NDLON+R%NNOEXTZL
+        T992%TB%NLAT_COUNT = ILATS
+        ALLOCATE(T992%TB%NLATS(ILATS))
+        ILATS = 0
+        DO JGL=1,D%NDGL_FS
+          IGLG = D%NPTRLS(MYSETW)+JGL-1
+          IF (G%NLOEN(IGLG)+R%NNOEXTZL > 1 .AND. .NOT.T992%LUSEFFT992(JGL)) THEN
+            ILATS = ILATS+1
+            T992%TB%NLATS(ILATS) = G%NLOEN(IGLG)+R%NNOEXTZL
+          ENDIF
+        ENDDO
+        CALL BLUESTEIN_INIT(T992%TB)
+      ENDIF
 #else
-    CALL ABORT_TRANS('SETUP_TRANS: no Fourier backend available for this build configuration')
+      CALL ABORT_TRANS('SETUP_TRANS: non-FFTW backend requested but FFT992 is not enabled in this build')
 #endif
+    ELSE
+      CALL ABORT_TRANS('SUEFFT: unknown FFT backend requested')
+    ENDIF
   ENDIF
   CALL GSTATS(1802,1)
 ELSE
@@ -490,6 +496,20 @@ ENDIF
 ! Signal the current resolution is active
 LENABLED(IDEF_RESOL)=.TRUE.
 NDEF_RESOL = COUNT(LENABLED)
+
+IF(LLP1) THEN
+  IF (JPRB == JPRD) THEN
+    WRITE(NOUT,'(A)') "CPU double precision version"
+  ELSE
+    WRITE(NOUT,'(A)') "CPU single precision version"
+  ENDIF
+  IF (TFFT%IFFT_BACKEND == JP_FFT_BACKEND_FFTW) THEN
+    WRITE(NOUT,'(A)') "Using FFTW FFT backend"
+  ELSEIF (TFFT%IFFT_BACKEND == JP_FFT_BACKEND_FFT992) THEN
+    WRITE(NOUT,'(A)') "Using FFT992 FFT backend"
+  ENDIF
+  WRITE(NOUT,'(A)')
+ENDIF
 
 IF (LHOOK) CALL DR_HOOK('SETUP_TRANS',1,ZHOOK_HANDLE)
 !     ------------------------------------------------------------------

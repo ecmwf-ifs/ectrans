@@ -59,6 +59,10 @@ options :
         help : Disable use of FFTW to handle FFT calls
         cmake : ENABLE_FFTW=OFF ENABLE_FFT992=ON
 
+    - with-fft992 :
+        help : Build with FFT992 to handle FFT calls
+        cmake : ENABLE_FFT992=ON
+
     - with-etrans :
         help : Enable use of FFTW to handle FFT calls
         cmake : ENABLE_ETRANS=ON

@@ -20,9 +20,9 @@ USE TPM_DIM         ,ONLY : R
 USE TPM_GEN         ,ONLY : NOUT, NPRINTLEV
 USE TPM_DISTR       ,ONLY : D, MYSETW
 USE TPM_GEOMETRY    ,ONLY : G
+USE TPM_FFT         ,ONLY : TFFT, JP_FFT_BACKEND_FFT992, JP_FFT_BACKEND_FFTW
 #ifdef WITH_FFT992
-USE TPMALD_FFT      ,ONLY : TALD
-USE TPM_FFT992      ,ONLY : T992
+USE TPM_FFT992      ,ONLY : T992, TALD
 #endif
 #ifdef WITH_FFTW
 USE TPM_FFTW        ,ONLY : TW, INIT_PLANS_FFTW
@@ -48,9 +48,8 @@ IF(.NOT.D%LGRIDONLY) THEN
   LLP2 = NPRINTLEV>1
   IF(LLP1) WRITE(NOUT,*) '=== ENTER ROUTINE SUEFFT ==='
 
+  IF (TFFT%IFFT_BACKEND == JP_FFT_BACKEND_FFT992) THEN
 #ifdef WITH_FFT992
-  IF( TALD%LFFT992 )THEN
-
     ALLOCATE(T992%TRIGS(R%NDLON+R%NNOEXTZL,D%NDGL_FS))
     IF(LLP2)WRITE(NOUT,9) 'T992%TRIGS    ',SIZE(T992%TRIGS),SHAPE(T992%TRIGS)
     ALLOCATE(T992%NFAX(19,D%NDGL_FS))
@@ -63,7 +62,6 @@ IF(.NOT.D%LGRIDONLY) THEN
     ! that is just with factors 2, 3 or 5
     !
 
-    T992%LFFT992=.TRUE.
     ILATS=0
     DO JGL=1,D%NDGL_FS
       IGLG = D%NPTRLS(MYSETW)+JGL-1
@@ -80,24 +78,20 @@ IF(.NOT.D%LGRIDONLY) THEN
     ALLOCATE(TALD%NFAXE(19))
     IF(LLP2)WRITE(NOUT,9) 'TALD%NFAXE    ',SIZE(TALD%NFAXE),SHAPE(TALD%NFAXE)
     CALL SET99(TALD%TRIGSE,TALD%NFAXE,R%NDGL+R%NNOEXTZG)
-
-
-  ELSE
-#ifndef WITH_FFTW
-    CALL ABORT_TRANS('SUEFFT: FFTW backend requested but FFTW is not enabled in this build')
+#else
+    CALL ABORT_TRANS('SUEFFT: non-FFTW backend requested but FFT992 is not enabled in this build')
 #endif
-  ENDIF
-#endif
+  ELSEIF (TFFT%IFFT_BACKEND == JP_FFT_BACKEND_FFTW) THEN
 #ifdef WITH_FFTW
     ! trans FTINV/FTDIR always use FFTW when available, so FFTW plans are
     ! required even when the LAM FFTs use FFT992
     CALL INIT_PLANS_FFTW(MAX(R%NDLON+R%NNOEXTZL,R%NDGL+R%NNOEXTZG))
 #else
-#ifndef WITH_FFT992
-    CALL ABORT_TRANS('SUEFFT: no Fourier backend available in this build')
+    CALL ABORT_TRANS('SUEFFT: FFTW backend requested but FFTW is not enabled in this build')
 #endif
-#endif
-
+  ELSE
+    CALL ABORT_TRANS('SUEFFT: unknown FFT backend requested')
+  ENDIF
 ENDIF
 
 IF (LHOOK) CALL DR_HOOK('SUEFFT_MOD:SUEFFT',1,ZHOOK_HANDLE)
