@@ -222,6 +222,10 @@ ecbuild_add_option( FEATURE FIELD_API
                     DESCRIPTION "Compile field API interface to ectrans"
                     REQUIRED_PACKAGES "field_api" )
 
+if( HAVE_FIELD_API AND HAVE_GPU AND NOT HAVE_ACC )
+  ecbuild_warn( "The Field API interface for GPU transforms only works with OpenACC currently." )
+endif()
+
 ecbuild_add_option( FEATURE FIAT_DEVELOP
                     DEFAULT OFF
                     DESCRIPTION "Explicitly add knowledge that fiat is on develop branch" )

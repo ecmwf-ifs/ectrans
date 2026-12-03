@@ -92,19 +92,14 @@ function(generate_backend_includes)
   target_include_directories(${_PAR_TARGET} INTERFACE $<BUILD_INTERFACE:${destination}>)
 endfunction(generate_backend_includes)
 
-
-
-
-
-
 add_subdirectory( common )
 
-if( HAVE_CPU)
+if( HAVE_CPU )
   add_subdirectory( cpu )
 endif()
 if( HAVE_GPU )
   add_subdirectory( gpu )
 endif()
-
-add_subdirectory( field_view )
-
+if( HAVE_FIELD_API )
+  add_subdirectory( field_view )
+endif()
