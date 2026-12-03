@@ -880,6 +880,14 @@ do jstep = 1, iters+iters_warmup
   !=================================================================================================
 
   if (lprint_norms) then
+    if (lfield_api) then
+#if USE_FIELD_API
+      call sync_host_sp(ywflds)
+#else
+      call abor1('ectrans_benchmark: No field API support')
+#endif
+    endif
+
     call gstats(6,0)
     call specnorm(pspec=zspvor(1:nflevl,:), pnorm=znormvor, kvset=ivset)
     call specnorm(pspec=zspdiv(1:nflevl,:), pnorm=znormdiv, kvset=ivset)
@@ -929,6 +937,14 @@ write(nout,'(a)') '======= End of spectral transforms  ======='
 write(nout,'(" ")')
 
 if (lprint_norms .or. ncheck > 0) then
+  if (lfield_api) then
+#if USE_FIELD_API
+    call sync_host_sp(ywflds)
+#else
+    call abor1('ectrans_benchmark: No field API support')
+#endif
+  endif
+
   call specnorm(pspec=zspvor(1:nflevl,:), pnorm=znormvor, kvset=ivset)
   call specnorm(pspec=zspdiv(1:nflevl,:), pnorm=znormdiv, kvset=ivset)
 
