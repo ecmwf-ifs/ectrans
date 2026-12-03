@@ -433,7 +433,7 @@ IF( MYSETW == 1 .AND. MYSETV == 1 )THEN
   ENDDO
 
   IF (PRESENT(PAVE_DP)) PAVE_DP(:) = ZAVE_DP(:)
-  PAVE(:) = REAL(ZAVE_DP(:),JPRB)
+  PAVE(:) = REAL(ZAVE_DP(:), JPRB)
   PMIN(:) = ZMING(:)
   PMAX(:) = ZMAXG(:)
 
