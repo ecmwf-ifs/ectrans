@@ -33,7 +33,7 @@ USE ectrans_field_api_helper, only : wrapped_fields, fields_lists, &
                                    & wrap_benchmark_fields, wrap_benchmark_fields_zgp, &
                                    & create_fields_lists, &
                                    & delete_wrapped_fields,delete_fields_lists, &
-                                   & synchost_rdonly_wrapped_fields
+                                   & sync_host_gp, sync_host_sp
 #endif
 
 implicit none
@@ -738,7 +738,6 @@ do jstep = 1, iters+iters_warmup
       &                      ydfspdiv=ylf%spdiv, ydfscalar=ylf%scalar, ydfu=ylf%u, ydfv=ylf%v, &
       &                      ydfvor=ylf%vor, ydfdiv=ylf%div, ydfscalar_ns=ylf%scalar_ns, &
       &                      ydfscalar_ew=ylf%scalar_ew, ydfu_ew=ylf%u_ew, ydfv_ew=ylf%v_ew)
-    call synchost_rdonly_wrapped_fields(ywflds, .TRUE., .FALSE.,.FALSE.)
 #else
     call abor1('ectrans_benchmark: No field API support')
 #endif
@@ -758,9 +757,13 @@ do jstep = 1, iters+iters_warmup
   if (ldump_checksums .and. jstep <= iters_checksums) then
     ! Remove trash at end of last block
     iend = ngptot - nproma * (ngpblks - 1)
+    if (lfield_api) then
 #if USE_FIELD_API
-    call synchost_rdonly_wrapped_fields(ywflds, .FALSE., .FALSE.,.TRUE.)
+      call sync_host_gp(ywflds)
+#else
+      call abor1('ectrans_benchmark: No field API support')
 #endif
+    endif
     if (icall_mode == 1) then
       ! Remove trash at end of last block
       zgp (iend+1:, :, ngpblks) = 0
@@ -793,10 +796,14 @@ do jstep = 1, iters+iters_warmup
     if (myproc == 1) then
       allocate(global_field(ngptotg,1))
     endif
-    if (icall_mode == 1) then
+    if (lfield_api) then
 #if USE_FIELD_API
-      call synchost_rdonly_wrapped_fields(ywflds, .FALSE.,.FALSE., .TRUE.)
+      call sync_host_gp(ywflds)
+#else
+      call abor1('ectrans_benchmark: No field API support')
 #endif
+    endif
+    if (icall_mode == 1) then
       islice = (ipgpuv_end - 1) * nflevg
       call dump_gridpoint_field(jstep, myproc, nproma, global_field, zgp(:,islice:islice,:), 'U', noutdump)
       islice = ipgpuv_end * nflevg
@@ -827,7 +834,6 @@ do jstep = 1, iters+iters_warmup
 #if USE_FIELD_API
     call dir_trans_field_api(kresol=1, ldacc=llacc, ydfscalar=ylf%scalar, ydfu=ylf%u, ydfv=ylf%v, &
       &                      ydfspscalar=ylf%spscalar, ydfspvor=ylf%spvor, ydfspdiv=ylf%spdiv)
-    call synchost_rdonly_wrapped_fields(ywflds, .FALSE., .TRUE., .FALSE.)
 #else
     call abor1('ectrans_benchmark: No field API support')
 #endif
@@ -844,6 +850,13 @@ do jstep = 1, iters+iters_warmup
   endif
 
   if (ldump_checksums .and. jstep <= iters_checksums) then
+    if (lfield_api) then
+#if USE_FIELD_API
+      call sync_host_sp(ywflds)
+#else
+      call abor1('ectrans_benchmark: No field API support')
+#endif
+    endif
     if (icall_mode == 1) then
       call dump_checksums_psp(filename=cchecksums_path, noutdump=noutdump_checksum, &
         &                     jstep=jstep, myproc=myproc, ivset=ivset, ivsetsc=ivsetsc, &
@@ -908,9 +921,6 @@ do jstep = 1, iters+iters_warmup
 enddo
 
 !===================================================================================================
-#if USE_FIELD_API
-call synchost_rdonly_wrapped_fields(ywflds, .TRUE., .TRUE.,.TRUE.)
-#endif
 
 ztloop = (timef() - ztloop)/1000.0_jprd
 
