@@ -1,5 +1,5 @@
-! (C) Copyright 2000- ECMWF.
-! (C) Copyright 2000- Meteo-France.
+! (C) Copyright 2026- ECMWF.
+! (C) Copyright 2026- Meteo-France.
 ! (C) Copyright 2022- NVIDIA.
 !
 ! This software is licensed under the terms of the Apache Licence Version 2.0
