@@ -114,6 +114,12 @@ foreach(platform ${platforms})
           TARGET            ectrans_field_view_${platform_tag}${prec}
           MODULE_DIRECTORY  ${CMAKE_BINARY_DIR}/module/ectrans_field_view_${platform_tag}${prec}
           INSTALL_DIRECTORY module/ectrans_field_view_${platform_tag}${prec} )
+
+      if( prec STREQUAL sp AND platform STREQUAL "gpu" )
+        target_compile_definitions(
+          ectrans_field_view_${platform_tag}${prec}
+          PRIVATE TRANS_SINGLE PARKINDTRANS_SINGLE )
+      endif()
     endif()
   endforeach()
 endforeach()
