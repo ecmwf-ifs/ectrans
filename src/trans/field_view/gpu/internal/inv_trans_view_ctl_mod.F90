@@ -105,19 +105,21 @@ CONTAINS
 
 #include "fspgl_intf.h"
 
-    ! Declaration of arguments
-    INTEGER(KIND=JPIM) :: KPROMA, KGPBLKS
-    TYPE(SPEC_VIEW) :: YDSPVVOR(:), YDSPVDIV(:)
-    TYPE(SPEC_VIEW) :: YDSPVSCALAR(:)
-
-    TYPE(GRID_VIEW) :: YDGVU(:),YDGVV(:)
-    TYPE(GRID_VIEW) :: YDGVVOR(:),YDGVDIV(:)
-    TYPE(GRID_VIEW) :: YDGVSCALAR(:)
-
-    TYPE(GRID_VIEW) :: YDGVU_EW(:),YDGVV_EW(:)
-    TYPE(GRID_VIEW) :: YDGVSCALAR_NS(:), YDGVSCALAR_EW(:)
-
-    PROCEDURE (FSPGL_INTF), POINTER, OPTIONAL, INTENT(IN)  :: FSPGL_PROC
+    INTEGER(KIND=JPIM),     INTENT(IN)                    :: KPROMA
+    INTEGER(KIND=JPIM),     INTENT(IN)                    :: KGPBLKS
+    TYPE(SPEC_VIEW),        INTENT(IN)                    :: YDSPVVOR(:)
+    TYPE(SPEC_VIEW),        INTENT(IN)                    :: YDSPVDIV(:)
+    TYPE(SPEC_VIEW),        INTENT(IN)                    :: YDSPVSCALAR(:)
+    TYPE(GRID_VIEW),        INTENT(IN)                    :: YDGVU(:)
+    TYPE(GRID_VIEW),        INTENT(IN)                    :: YDGVV(:)
+    TYPE(GRID_VIEW),        INTENT(IN)                    :: YDGVVOR(:)
+    TYPE(GRID_VIEW),        INTENT(IN)                    :: YDGVDIV(:)
+    TYPE(GRID_VIEW),        INTENT(IN)                    :: YDGVSCALAR(:)
+    TYPE(GRID_VIEW),        INTENT(IN)                    :: YDGVU_EW(:)
+    TYPE(GRID_VIEW),        INTENT(IN)                    :: YDGVV_EW(:)
+    TYPE(GRID_VIEW),        INTENT(IN)                    :: YDGVSCALAR_NS(:)
+    TYPE(GRID_VIEW),        INTENT(IN)                    :: YDGVSCALAR_EW(:)
+    PROCEDURE (FSPGL_INTF), INTENT(IN), POINTER, OPTIONAL :: FSPGL_PROC
 
     ! Local variables
 

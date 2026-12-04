@@ -90,16 +90,15 @@ CONTAINS
 
     IMPLICIT NONE
 
-    ! Declaration of arguments
+    INTEGER(KIND=JPIM), INTENT(IN) :: KPROMA
+    INTEGER(KIND=JPIM), INTENT(IN) :: KGPBLKS
+    TYPE(SPEC_VIEW),    INTENT(IN) :: YDSPVVOR(:)
+    TYPE(SPEC_VIEW),    INTENT(IN) :: YDSPVDIV(:)
+    TYPE(SPEC_VIEW),    INTENT(IN) :: YDSPVSCALAR(:)
+    TYPE(GRID_VIEW),    INTENT(IN) :: YDGVU(:)
+    TYPE(GRID_VIEW),    INTENT(IN) :: YDGVV(:)
+    TYPE(GRID_VIEW),    INTENT(IN) :: YDGVSCALAR(:)
 
-    ! Declaration of arguments
-    INTEGER(KIND=JPIM) :: KPROMA, KGPBLKS
-    TYPE(SPEC_VIEW) :: YDSPVVOR(:), YDSPVDIV(:)
-    TYPE(SPEC_VIEW) :: YDSPVSCALAR(:)
-
-    TYPE(GRID_VIEW) :: YDGVU(:),YDGVV(:)
-    TYPE(GRID_VIEW) :: YDGVSCALAR(:)
-    
     ! Local variables
 
     !New one    
