@@ -38,7 +38,7 @@ function(generate_backend_sources)
   if (${platform} STREQUAL "cpu")
       list( APPEND files
         ${platform}/internal/trgl_view_mod.F90
-        ${platform}/internal/fsc_view_mod.F90        
+        ${platform}/internal/fsc_view_mod.F90
         ${platform}/internal/ftdir_view_ctl_mod.F90
         ${platform}/internal/ftinv_view_ctl_mod.F90
         ${platform}/internal/ltdir_view_ctl_mod.F90
