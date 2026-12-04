@@ -1,5 +1,5 @@
-! (C) Copyright 2001- ECMWF.
-! (C) Copyright 2001- Meteo-France.
+! (C) Copyright 2026- ECMWF.
+! (C) Copyright 2026- Meteo-France.
 !
 ! This software is licensed under the terms of the Apache Licence Version 2.0
 ! which can be obtained at http://www.apache.org/licenses/LICENSE-2.0.
@@ -12,9 +12,10 @@ INTERFACE
 
 
 SUBROUTINE INV_TRANS_FIELD_API(KRESOL,                                       &
-                             & YDFSPSCALAR, YDFSPVOR,YDFSPDIV,               &
+                             & LDACC,                                        &
+                             & YDFSPSCALAR, YDFSPVOR, YDFSPDIV,              &
                              & YDFSCALAR, YDFU, YDFV,                        &
-                             & YDFVOR,YDFDIV,                                &
+                             & YDFVOR, YDFDIV,                               &
                              & YDFSCALAR_NS, YDFSCALAR_EW, YDFU_EW, YDFV_EW, &
                              & FSPGL_PROC)
 
@@ -56,18 +57,22 @@ USE PARKIND1, ONLY : JPIM, JPRB
 
 #include "fspgl_intf.h"
 
-INTEGER(KIND=JPIM),   INTENT(IN), OPTIONAL  :: KRESOL
-TYPE(FIELD_SPEC),INTENT(IN), OPTIONAL  :: YDFSPVOR(:), YDFSPDIV(:)        ! SPECTRAL VECTOR FIELDS : VORTICITY AND DIVERGENCE FIELDS (IN)
-TYPE(FIELD_SPEC),INTENT(IN), OPTIONAL  :: YDFSPSCALAR(:)                  ! SPECTRAL SCALAR FIELDS (IN)
+INTEGER(KIND=JPIM), INTENT(IN),    OPTIONAL :: KRESOL
+LOGICAL,            INTENT(IN),    OPTIONAL :: LDACC
+TYPE(FIELD_SPEC),   INTENT(IN),    OPTIONAL :: YDFSPSCALAR(:)
+TYPE(FIELD_SPEC),   INTENT(IN),    OPTIONAL :: YDFSPVOR(:)
+TYPE(FIELD_SPEC),   INTENT(IN),    OPTIONAL :: YDFSPDIV(:)
+TYPE(FIELD_GRID),   INTENT(INOUT), OPTIONAL :: YDFSCALAR(:)
+TYPE(FIELD_GRID),   INTENT(INOUT), OPTIONAL :: YDFU(:)
+TYPE(FIELD_GRID),   INTENT(INOUT), OPTIONAL :: YDFV(:)
+TYPE(FIELD_GRID),   INTENT(INOUT), OPTIONAL :: YDFVOR(:)
+TYPE(FIELD_GRID),   INTENT(INOUT), OPTIONAL :: YDFDIV(:)
+TYPE(FIELD_GRID),   INTENT(INOUT), OPTIONAL :: YDFSCALAR_NS(:)
+TYPE(FIELD_GRID),   INTENT(INOUT), OPTIONAL :: YDFSCALAR_EW(:)
+TYPE(FIELD_GRID),   INTENT(INOUT), OPTIONAL :: YDFU_EW(:)
+TYPE(FIELD_GRID),   INTENT(INOUT), OPTIONAL :: YDFV_EW(:)
 
-TYPE(FIELD_GRID),INTENT(IN), OPTIONAL  :: YDFU(:),YDFV(:)                 ! GRID VECTOR FIELDS     (OUT)
-TYPE(FIELD_GRID),INTENT(IN), OPTIONAL  :: YDFVOR(:),YDFDIV(:)             ! GRID VECTOR FIELDS :VORTICITY AND DIVERGENCE     (OUT)
-TYPE(FIELD_GRID),INTENT(IN), OPTIONAL  :: YDFSCALAR(:)                    ! GRID SCALAR FIELDS     (OUT)
-
-TYPE(FIELD_GRID),INTENT(IN), OPTIONAL  :: YDFU_EW(:),YDFV_EW(:)             ! GRID VECTOR FIELDS DERIVATIVES EW (OUT)
-TYPE(FIELD_GRID),INTENT(IN), OPTIONAL  :: YDFSCALAR_NS(:), YDFSCALAR_EW(:)  ! GRID SCALAR FIELDS DERIVATIVES EW AND NS (OUT)
-
-PROCEDURE(FSPGL_INTF), POINTER, INTENT(IN), OPTIONAL  :: FSPGL_PROC
+PROCEDURE (FSPGL_INTF), POINTER, INTENT(IN), OPTIONAL  :: FSPGL_PROC
 
 END SUBROUTINE INV_TRANS_FIELD_API
 

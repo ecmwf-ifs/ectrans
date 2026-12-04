@@ -351,33 +351,34 @@ subroutine delete_fields_lists(yfl)
   if (allocated(yfl%scalar_ew)) deallocate(yfl%scalar_ew)
 end subroutine delete_fields_lists
 
-subroutine synchost_rdonly_wrapped_fields(ywflds)
+subroutine sync_host_gp(ywflds)
+  type(wrapped_fields), intent(in) :: ywflds
 
-  ! Synchronize all field lists on host readonly
-
-  type(wrapped_fields),intent(inout) ::ywflds
-
-  if (associated(ywflds%spvor))      call ywflds%spvor%sync_host_rdonly()
-  if (associated(ywflds%spdiv))      call ywflds%spdiv%sync_host_rdonly()
-  if (associated(ywflds%spscalar))   call ywflds%spscalar%sync_host_rdonly()
-  if (associated(ywflds%spscalar3))  call ywflds%spscalar3%sync_host_rdonly()
-  if (associated(ywflds%spscalar2))  call ywflds%spscalar2%sync_host_rdonly()
   if (associated(ywflds%u))          call ywflds%u%sync_host_rdonly()
   if (associated(ywflds%v))          call ywflds%v%sync_host_rdonly()
-  if (associated(ywflds%u_ew))       call ywflds%u_ew%sync_host_rdonly()
-  if (associated(ywflds%v_ew))       call ywflds%v_ew%sync_host_rdonly()
   if (associated(ywflds%vor))        call ywflds%vor%sync_host_rdonly()
   if (associated(ywflds%div))        call ywflds%div%sync_host_rdonly()
-  if (associated(ywflds%scalar3))     call ywflds%scalar3%sync_host_rdonly()
-  if (associated(ywflds%scalar3_ew))  call ywflds%scalar3_ew%sync_host_rdonly()
-  if (associated(ywflds%scalar3_ns))  call ywflds%scalar3_ns%sync_host_rdonly()
+  if (associated(ywflds%u_ew))       call ywflds%u_ew%sync_host_rdonly()
+  if (associated(ywflds%v_ew))       call ywflds%v_ew%sync_host_rdonly()
+  if (associated(ywflds%scalar3))    call ywflds%scalar3%sync_host_rdonly()
+  if (associated(ywflds%scalar3_ew)) call ywflds%scalar3_ew%sync_host_rdonly()
+  if (associated(ywflds%scalar3_ns)) call ywflds%scalar3_ns%sync_host_rdonly()
   if (associated(ywflds%scalar2))    call ywflds%scalar2%sync_host_rdonly()
   if (associated(ywflds%scalar2_ew)) call ywflds%scalar2_ew%sync_host_rdonly()
   if (associated(ywflds%scalar2_ns)) call ywflds%scalar2_ns%sync_host_rdonly()
-  if (associated(ywflds%scalar))    call ywflds%scalar%sync_host_rdonly()
-  if (associated(ywflds%scalar_ew)) call ywflds%scalar_ew%sync_host_rdonly()
-  if (associated(ywflds%scalar_ns)) call ywflds%scalar_ns%sync_host_rdonly()
+  if (associated(ywflds%scalar))     call ywflds%scalar%sync_host_rdonly()
+  if (associated(ywflds%scalar_ew))  call ywflds%scalar_ew%sync_host_rdonly()
+  if (associated(ywflds%scalar_ns))  call ywflds%scalar_ns%sync_host_rdonly()
+end subroutine sync_host_gp
 
-end subroutine synchost_rdonly_wrapped_fields
+subroutine sync_host_sp(ywflds)
+  type(wrapped_fields), intent(in) :: ywflds
+
+  if (associated(ywflds%spvor))     call ywflds%spvor%sync_host_rdonly()
+  if (associated(ywflds%spdiv))     call ywflds%spdiv%sync_host_rdonly()
+  if (associated(ywflds%spscalar))  call ywflds%spscalar%sync_host_rdonly()
+  if (associated(ywflds%spscalar3)) call ywflds%spscalar3%sync_host_rdonly()
+  if (associated(ywflds%spscalar2)) call ywflds%spscalar2%sync_host_rdonly()
+end subroutine sync_host_sp
 
 end module ectrans_field_api_helper

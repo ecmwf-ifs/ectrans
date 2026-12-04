@@ -1,5 +1,5 @@
-! (C) Copyright 2001- ECMWF.
-! (C) Copyright 2001- Meteo-France.
+! (C) Copyright 2026- ECMWF.
+! (C) Copyright 2026- Meteo-France.
 !
 ! This software is licensed under the terms of the Apache Licence Version 2.0
 ! which can be obtained at http://www.apache.org/licenses/LICENSE-2.0.
@@ -111,6 +111,7 @@ TYPE, BIND(C) :: FIELD_VIEW
   ! IVSET
   TYPE(C_PTR)    :: IVSET ! Value indexing is specified by IVSET_BASE
   INTEGER(C_INT) :: IVSET_SIZE
+  INTEGER(C_INT) :: IVSET_DIM ! C ORDERING; -1 when IVSET does not index distribution array dimension
   INTEGER(C_INT) :: IVSET_BASE ! 0 for zero-based values, 1 for one-based values
 
   ! NAME

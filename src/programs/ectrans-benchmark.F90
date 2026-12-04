@@ -33,7 +33,7 @@ USE ectrans_field_api_helper, only : wrapped_fields, fields_lists, &
                                    & wrap_benchmark_fields, wrap_benchmark_fields_zgp, &
                                    & create_fields_lists, &
                                    & delete_wrapped_fields,delete_fields_lists, &
-                                   & synchost_rdonly_wrapped_fields
+                                   & sync_host_gp, sync_host_sp
 #endif
 
 implicit none
@@ -194,6 +194,7 @@ integer(kind=jpim) :: iprused, ilevpp, irest, ilev, jlev
 #if USE_FIELD_API
 type(wrapped_fields) :: ywflds
 type(fields_lists) :: ylf
+logical :: llacc = .false.
 #endif
 
 logical :: ldump_values = .false.
@@ -241,6 +242,9 @@ real(kind=jprb), allocatable :: global_field(:,:)
 luse_mpi = detect_mpirun()
 if (VERSION == "gpu") then
   lpinning = .true.
+#if USE_FIELD_API
+  llacc = .true.
+#endif
 endif
 
 
@@ -730,11 +734,10 @@ do jstep = 1, iters+iters_warmup
 
   if (lfield_api) then
 #if USE_FIELD_API
-    call inv_trans_field_api(kresol=1, ydfspscalar=ylf%spscalar, ydfspvor=ylf%spvor, &
+    call inv_trans_field_api(kresol=1, ldacc=llacc, ydfspscalar=ylf%spscalar, ydfspvor=ylf%spvor, &
       &                      ydfspdiv=ylf%spdiv, ydfscalar=ylf%scalar, ydfu=ylf%u, ydfv=ylf%v, &
       &                      ydfvor=ylf%vor, ydfdiv=ylf%div, ydfscalar_ns=ylf%scalar_ns, &
       &                      ydfscalar_ew=ylf%scalar_ew, ydfu_ew=ylf%u_ew, ydfv_ew=ylf%v_ew)
-      call synchost_rdonly_wrapped_fields(ywflds)
 #else
     call abor1('ectrans_benchmark: No field API support')
 #endif
@@ -754,6 +757,13 @@ do jstep = 1, iters+iters_warmup
   if (ldump_checksums .and. jstep <= iters_checksums) then
     ! Remove trash at end of last block
     iend = ngptot - nproma * (ngpblks - 1)
+    if (lfield_api) then
+#if USE_FIELD_API
+      call sync_host_gp(ywflds)
+#else
+      call abor1('ectrans_benchmark: No field API support')
+#endif
+    endif
     if (icall_mode == 1) then
       ! Remove trash at end of last block
       zgp (iend+1:, :, ngpblks) = 0
@@ -786,6 +796,13 @@ do jstep = 1, iters+iters_warmup
     if (myproc == 1) then
       allocate(global_field(ngptotg,1))
     endif
+    if (lfield_api) then
+#if USE_FIELD_API
+      call sync_host_gp(ywflds)
+#else
+      call abor1('ectrans_benchmark: No field API support')
+#endif
+    endif
     if (icall_mode == 1) then
       islice = (ipgpuv_end - 1) * nflevg
       call dump_gridpoint_field(jstep, myproc, nproma, global_field, zgp(:,islice:islice,:), 'U', noutdump)
@@ -815,9 +832,8 @@ do jstep = 1, iters+iters_warmup
 
   if (lfield_api) then
 #if USE_FIELD_API
-    call dir_trans_field_api(kresol=1, ydfscalar=ylf%scalar, ydfu=ylf%u, ydfv=ylf%v, &
+    call dir_trans_field_api(kresol=1, ldacc=llacc, ydfscalar=ylf%scalar, ydfu=ylf%u, ydfv=ylf%v, &
       &                      ydfspscalar=ylf%spscalar, ydfspvor=ylf%spvor, ydfspdiv=ylf%spdiv)
-    call synchost_rdonly_wrapped_fields(ywflds)
 #else
     call abor1('ectrans_benchmark: No field API support')
 #endif
@@ -834,7 +850,13 @@ do jstep = 1, iters+iters_warmup
   endif
 
   if (ldump_checksums .and. jstep <= iters_checksums) then
-
+    if (lfield_api) then
+#if USE_FIELD_API
+      call sync_host_sp(ywflds)
+#else
+      call abor1('ectrans_benchmark: No field API support')
+#endif
+    endif
     if (icall_mode == 1) then
       call dump_checksums_psp(filename=cchecksums_path, noutdump=noutdump_checksum, &
         &                     jstep=jstep, myproc=myproc, ivset=ivset, ivsetsc=ivsetsc, &
@@ -858,6 +880,14 @@ do jstep = 1, iters+iters_warmup
   !=================================================================================================
 
   if (lprint_norms) then
+    if (lfield_api) then
+#if USE_FIELD_API
+      call sync_host_sp(ywflds)
+#else
+      call abor1('ectrans_benchmark: No field API support')
+#endif
+    endif
+
     call gstats(6,0)
     call specnorm(pspec=zspvor(1:nflevl,:), pnorm=znormvor, kvset=ivset)
     call specnorm(pspec=zspdiv(1:nflevl,:), pnorm=znormdiv, kvset=ivset)
@@ -907,6 +937,14 @@ write(nout,'(a)') '======= End of spectral transforms  ======='
 write(nout,'(" ")')
 
 if (lprint_norms .or. ncheck > 0) then
+  if (lfield_api) then
+#if USE_FIELD_API
+    call sync_host_sp(ywflds)
+#else
+    call abor1('ectrans_benchmark: No field API support')
+#endif
+  endif
+
   call specnorm(pspec=zspvor(1:nflevl,:), pnorm=znormvor, kvset=ivset)
   call specnorm(pspec=zspdiv(1:nflevl,:), pnorm=znormdiv, kvset=ivset)
 
