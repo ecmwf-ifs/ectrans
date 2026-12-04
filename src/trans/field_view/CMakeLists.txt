@@ -76,50 +76,61 @@ endif()
 foreach(platform ${platforms})
   foreach( prec dp sp)
     if( HAVE_${prec})
-      if (${platform} MATCHES "gpu")
-        set (platform_tag "gpu_")
+      if( ${platform} MATCHES "gpu" )
+        set( platform_tag "gpu_")
       else()
-        set (platform_tag "")
-      endif()
-
-      # Make sure the TYPE of ectrans_field_view respects HAVE_GPU_STATIC
-      set( LIBRARY_TYPE SHARED )
-      if( ${platform} MATCHES "gpu" AND HAVE_GPU_STATIC )
-        set( LIBRARY_TYPE STATIC )
+        set( platform_tag "")
       endif()
 
       generate_backend_sources( BACKEND ${platform_tag}${prec}
         PLATFORM ${platform}
         OUTPUT ectrans_field_view_${platform_tag}${prec}_src
         DESTINATION ${CMAKE_CURRENT_BINARY_DIR}/generated/ectrans_${platform_tag}${prec})
-      ecbuild_add_library(
-          TARGET           ectrans_field_view_${platform_tag}${prec}
-          TYPE             ${LIBRARY_TYPE}
-          LINKER_LANGUAGE  Fortran
-          SOURCES          ${ectrans_field_view_${platform_tag}${prec}_src}
-                           ectrans_field_view_mod.F90
-          PUBLIC_LIBS      trans_${platform_tag}${prec} fiat parkind_${prec}
-          PUBLIC_INCLUDES  $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/src/trans/field_view/include/ectrans>
-                           $<INSTALL_INTERFACE:include/ectrans> 
-          PRIVATE_LIBS         $<${HAVE_GPU}:${ECTRANS_GPU_HIP_LIBRARIES}>
-                               $<${HAVE_ACC}:OpenACC::OpenACC_Fortran>
-                               $<${HAVE_OMP}:OpenMP::OpenMP_Fortran>
-                               $<${USE_RAW_MPI}:MPI::MPI_Fortran>
-          PRIVATE_DEFINITIONS  $<${HAVE_GPU}:${GPU_RUNTIME}GPU>
-                               $<${HAVE_GPU}:${GPU_OFFLOAD}GPU>
-                               $<${HAVE_GPU_AWARE_MPI}:USE_GPU_AWARE_MPI>
-                               $<${USE_RAW_MPI}:USE_RAW_MPI>
-                             )
+
+      if( platform STREQUAL "cpu")
+        ecbuild_add_library(
+            TARGET           ectrans_field_view_${platform_tag}${prec}
+            TYPE             SHARED
+            LINKER_LANGUAGE  Fortran
+            SOURCES          ${ectrans_field_view_${platform_tag}${prec}_src}
+                             ectrans_field_view_mod.F90
+            PUBLIC_LIBS      trans_${prec} fiat parkind_${prec}
+            PUBLIC_INCLUDES  $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/src/trans/field_view/include/ectrans>
+                             $<INSTALL_INTERFACE:include/ectrans>
+            PRIVATE_LIBS     $<${HAVE_OMP}:OpenMP::OpenMP_Fortran> )
+      else()
+        if( HAVE_GPU_STATIC )
+          set( LIBRARY_TYPE STATIC )
+        else()
+          set( LIBRARY_TYPE SHARED )
+        endif()
+        ecbuild_add_library(
+            TARGET               ectrans_field_view_${platform_tag}${prec}
+            TYPE                 ${LIBRARY_TYPE}
+            LINKER_LANGUAGE      Fortran
+            SOURCES              ${ectrans_field_view_${platform_tag}${prec}_src}
+                                 ectrans_field_view_mod.F90
+            PUBLIC_LIBS          trans_gpu_${prec} fiat parkind_${prec}
+            PUBLIC_INCLUDES      $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/src/trans/field_view/include/ectrans>
+                                 $<INSTALL_INTERFACE:include/ectrans>
+            PRIVATE_LIBS         $<${HAVE_GPU}:${ECTRANS_GPU_HIP_LIBRARIES}>
+                                 $<${HAVE_ACC}:OpenACC::OpenACC_Fortran>
+                                 $<${HAVE_OMP}:OpenMP::OpenMP_Fortran>
+                                 $<${USE_RAW_MPI}:MPI::MPI_Fortran>
+            PRIVATE_DEFINITIONS  $<${HAVE_GPU}:${GPU_RUNTIME}GPU>
+                                 $<${HAVE_GPU}:${GPU_OFFLOAD}GPU>
+                                 $<${HAVE_GPU_AWARE_MPI}:USE_GPU_AWARE_MPI>
+                                 $<${USE_RAW_MPI}:USE_RAW_MPI> )
+
+        if( prec STREQUAL sp )
+          target_compile_definitions( ectrans_field_view_${platform_tag}sp PRIVATE PARKINDTRANS_SINGLE )
+        endif()
+      endif()
+
       ecbuild_target_fortran_module_directory(
           TARGET            ectrans_field_view_${platform_tag}${prec}
           MODULE_DIRECTORY  ${CMAKE_BINARY_DIR}/module/ectrans_field_view_${platform_tag}${prec}
           INSTALL_DIRECTORY module/ectrans_field_view_${platform_tag}${prec} )
-
-      if( prec STREQUAL sp AND platform STREQUAL "gpu" )
-        target_compile_definitions(
-          ectrans_field_view_${platform_tag}${prec}
-          PRIVATE TRANS_SINGLE PARKINDTRANS_SINGLE )
-      endif()
     endif()
   endforeach()
 endforeach()
