@@ -93,7 +93,7 @@ ELSE
 ENDIF
 
 DO I=1,SIZE(YDGP)
-  IVSET(I) = YDGP(I)%IVSET  
+  IVSET(I) = YDGP(I)%IVSET
 ENDDO
 
 ! Transposition

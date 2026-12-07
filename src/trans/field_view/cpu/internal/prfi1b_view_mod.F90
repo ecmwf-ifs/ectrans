@@ -85,7 +85,7 @@ DO JFLD=1,IFIELDS
   IR = 2*(JFLD-1)+1
   II = IR+1
   DO J=1,ILCM
-    INM = IOFF+(ILCM-J)*2    
+    INM = IOFF+(ILCM-J)*2
     PIA(J+2,IR) = ZZ(INM)
     PIA(J+2,II) = ZZ(INM+1)
     ENDDO

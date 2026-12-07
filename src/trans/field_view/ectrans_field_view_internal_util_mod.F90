@@ -365,8 +365,9 @@ SUBROUTINE LG(YLFL, LGV, YD_VSET)
 
   ! iterate over YLFL LIST
   DO JFLD = 1, SIZE (YLFL)
-  ! compute number of GRID_VIEW that will be generated for each field of the list
-  ! In addition if LGV_PROVIDED: call the correct routine to create the GRID_VIEW for each field of the list
+    ! compute number of GRID_VIEW that will be generated for each field of the list
+    ! In addition if LGV_PROVIDED: call the correct routine to create the GRID_VIEW for each field
+    ! of the list
     YLF => YLFL (JFLD)
     SELECT CASE (YLF%RANK)
       CASE (1)

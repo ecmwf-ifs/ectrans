@@ -62,7 +62,7 @@ MODULE UPDSPB_VIEW_MOD
   USE ECTRANS_FIELD_VIEW_INTERNAL_UTIL_MOD, ONLY: SPEC_VIEW
 
   IMPLICIT NONE
-    
+
   REAL(KIND=JPRBT), INTENT(IN) :: POA(:,:,:)
   TYPE(SPEC_VIEW),  INTENT(IN) :: YDSPEC(:)
 
@@ -70,12 +70,12 @@ MODULE UPDSPB_VIEW_MOD
   INTEGER(KIND=JPIM) :: KM,KMLOC
   INTEGER(KIND=JPIM) :: INM, IR, JFLD, JN, IASM0
   INTEGER(KIND=JPIM) :: IFIELD
-  
+
   !     ------------------------------------------------------------------
-  
+
   !*       0.    NOTE.
   !              -----
-  
+
   ! The following transfer reads :
   ! SPEC(k,NASM0(m)+NLTN(n)*2)  =POA(nn,2*k-1) (real part)
   ! SPEC(k,NASM0(m)+NLTN(n)*2+1)=POA(nn,2*k  ) (imaginary part)
@@ -138,9 +138,9 @@ MODULE UPDSPB_VIEW_MOD
 #ifdef OMPGPU
   !$OMP END TARGET DATA
 #endif
- 
+
   END ASSOCIATE
   !     ------------------------------------------------------------------
- 
+
   END SUBROUTINE UPDSPB_VIEW
 END MODULE UPDSPB_VIEW_MOD

@@ -81,12 +81,8 @@ INTEGER(KIND=JPIM) :: IST ,IEND,IDIM1,IDIM3,J3
 !              -------------
 
 !*       1.1      VORTICITY AND DIVERGENCE.
-
-
-
 IST = 1
 IST = IST+4*KF_UV
-
 
 !*       1.2   SCALARS
 
@@ -94,7 +90,6 @@ IF (KF_SCALARS > 0) THEN
   IEND = IST+2*KF_SCALARS-1
   CALL UPDSPB_VIEW(POA1(IST:IEND,:,:),YDSPVSCALAR)
 ENDIF
-
 
 !     ------------------------------------------------------------------
 

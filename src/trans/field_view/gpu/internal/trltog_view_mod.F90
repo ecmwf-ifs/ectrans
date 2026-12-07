@@ -172,11 +172,11 @@ CONTAINS
     INTEGER(KIND=JPIM) :: IRECV_WSET_OFFSET(NPRTRW+1), IRECV_WSET_OFFSET_V
     INTEGER(KIND=JPIB), ALLOCATABLE :: ICOMBUFS_OFFSET(:),ICOMBUFR_OFFSET(:), IFLDA(:,:)
     INTEGER(KIND=JPIB) :: ICOMBUFS_OFFSET_V, ICOMBUFR_OFFSET_V
-    
+
     INTEGER(KIND=JPIM) :: J3
 
     REAL(KIND=JPHOOK) :: ZHOOK_HANDLE
-        
+
 #ifdef USE_RAW_MPI
     TYPE(MPI_COMM) :: LOCAL_COMM
     TYPE(MPI_REQUEST) :: IREQUEST(NPROC*2)
@@ -201,7 +201,6 @@ CONTAINS
     IF (LHOOK) CALL DR_HOOK('TRLTOG_VIEW',0,ZHOOK_HANDLE)
 
     ! We first get the decomposition individually
-        
     CALL GSTATS(1806,0)
 
     ! Prepare receiver arrays
@@ -272,17 +271,17 @@ CONTAINS
       ISENDTOT(JROC) = IPOS*KF_FS
     ENDDO
     LLOCAL_CONTRIBUTION = ISENDTOT(MYPROC) > 0
-    
-#ifdef OMPGPU    
+
+#ifdef OMPGPU
     !$OMP TARGET DATA MAP(TO:IIN_TO_SEND_BUFR) MAP(PRESENT,ALLOC:PREEL_REAL) IF(KF_FS > 0)
 #endif
-#ifdef ACCGPU    
+#ifdef ACCGPU
     ! Present until self contribution and packing are done
     !$ACC DATA COPYIN(IIN_TO_SEND_BUFR) PRESENT(PREEL_REAL) IF(KF_FS > 0) ASYNC(1)
 #endif
 
     CALL GSTATS(1806,1)
-    
+
     ! Figure out processes that send or recv something
     ISEND_COUNTS   = 0
     IRECV_COUNTS   = 0
@@ -313,8 +312,8 @@ CONTAINS
       IFLDS = 0
       DO JFLD=1,KF_GP
         IF(KVSET(JFLD) == MYSETV .OR. KVSET(JFLD) == -1) THEN
-          IFLDS = IFLDS+1          
-          IFLDA(IFLDS,1) = JFLD          
+          IFLDS = IFLDS+1
+          IFLDA(IFLDS,1) = JFLD
         ENDIF
       ENDDO
     ENDIF
@@ -325,12 +324,12 @@ CONTAINS
       IFLDS = 0
       DO JFLD=1,KF_GP
         IF(KVSET(JFLD) == ISETV .OR. KVSET(JFLD) == -1 ) THEN
-          IFLDS = IFLDS+1          
-          IFLDA(IFLDS,1+INR)=JFLD          
+          IFLDS = IFLDS+1
+          IFLDA(IFLDS,1+INR)=JFLD
         ENDIF
       ENDDO
     ENDDO
-   
+
 #ifdef OMPGPU
     !$OMP TARGET DATA MAP(TO:IFLDA)
 #endif
@@ -346,7 +345,7 @@ CONTAINS
       IRECV_WSET_OFFSET_V = IRECV_WSET_OFFSET(MYSETW)
       IRECV_WSET_SIZE_V = IRECV_WSET_SIZE(MYSETW)
       IIN_TO_SEND_BUFR_V = IIN_TO_SEND_BUFR_OFFSET(MYPROC)
-      
+
 #ifdef OMPGPU
       !$OMP TARGET TEAMS DISTRIBUTE PARALLEL DO COLLAPSE(2) DEFAULT(NONE) &
       !$OMP& PRIVATE(JK,JBLK,IFLD,IPOS) &
@@ -369,7 +368,7 @@ CONTAINS
           YDGP(IFLD)%P(JK,JBLK) = PREEL_REAL(IPOS)
         ENDDO
       ENDDO
-    
+
       CALL GSTATS(1604,1)
     ENDIF
 
@@ -559,7 +558,7 @@ CONTAINS
 
       IRECV_WSET_OFFSET_V = IRECV_WSET_OFFSET(ISETW)
       IRECV_WSET_SIZE_V = IRECV_WSET_SIZE(ISETW)
-      
+
 #ifdef OMPGPU
       !$OMP TARGET TEAMS DISTRIBUTE PARALLEL DO COLLAPSE(2) DEFAULT(NONE) &
       !$OMP& PRIVATE(JK,JBLK,IFLD,JI) &
@@ -581,8 +580,8 @@ CONTAINS
           JI = ICOMBUFR_OFFSET_V+(JFLD-1)*IRECV_WSET_SIZE_V+JL
           YDGP(IFLD)%P(JK,JBLK) = ZCOMBUFR(JI)
         ENDDO
-      ENDDO      
-    
+      ENDDO
+
     ENDDO
 #ifdef OMPGPU
 #endif
@@ -607,13 +606,13 @@ CONTAINS
     CALL GSTATS(422,0)
 #ifdef OMPGPU
     !$OMP END TARGET DATA ! IFLDA
-    !$OMP END TARGET DATA ! PREEL_REAL    
+    !$OMP END TARGET DATA ! PREEL_REAL
 #endif
 #ifdef ACCGPU
     !$ACC END DATA ! IFLDA
-    !$ACC END DATA ! PREEL_REAL    
+    !$ACC END DATA ! PREEL_REAL
 #endif
-    
+
     IF (LSYNC_TRANS) THEN
 #ifdef ACCGPU
       !$ACC WAIT(1)
