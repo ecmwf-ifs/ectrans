@@ -76,6 +76,9 @@ function( generate_api_test_suite )
       else()
         set( libs trans${platform_tag}_${precision} )
       endif()
+      if( backend MATCHES "gpu" AND HAVE_ACC )
+        list( APPEND libs OpenACC::OpenACC_Fortran )
+      endif()
       set( suffix "_${backend}" )
     endif()
 
@@ -89,7 +92,15 @@ function( generate_api_test_suite )
                                 ${CMAKE_CURRENT_SOURCE_DIR}/../fpe_trapping.cc
                             LINKER_LANGUAGE Fortran
                             LIBS ${libs}
-                            DEFINITIONS HAVE_FEENABLEEXCEPT=${HAVE_FEENABLEEXCEPT} HAVE_FEDISABLEEXCEPT=${HAVE_FEDISABLEEXCEPT} )
+                            DEFINITIONS
+                                HAVE_FEENABLEEXCEPT=${HAVE_FEENABLEEXCEPT}
+                                HAVE_FEDISABLEEXCEPT=${HAVE_FEDISABLEEXCEPT} )
+    if( backend MATCHES "gpu" )
+      # Let the test sources manage device data: define ACCGPU/OMPGPU and compile them with
+      # OpenACC or OpenMP offload enabled (the GPU libraries only link these privately)
+      target_compile_definitions( ${suite_name}${suffix} PRIVATE ${GPU_OFFLOAD}GPU )
+      ectrans_target_omp_offload( ${suite_name}${suffix} )
+    endif()
 
     # Prevent the Fortran runtime from trying to provide a main program
     target_link_options( ${suite_name}${suffix} PRIVATE ${NO_FORTRAN_MAIN_FLAG} )
