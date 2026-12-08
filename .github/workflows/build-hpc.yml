@@ -23,30 +23,9 @@ jobs:
     steps:
       - uses: ecmwf/ci-infrastructure/actions/require-ci-approval@main
 
-  should-run:
-    name: decide whether to run build
-    needs: ci-approval
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: read
-    outputs:
-      value: ${{ steps.decision.outputs.value }}
-    steps:
-      - name: Checkout reusable workflow action
-        uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-          sparse-checkout: .github/actions/should-run
-
-      - name: Decide whether this build should run
-        id: decision
-        uses: ./.github/actions/should-run
-
   ci-hpc:
     name: ci-hpc
-    needs: [ci-approval, should-run]
-    if: needs.should-run.outputs.value == 'true'
+    needs: ci-approval
 
     strategy:
       fail-fast: false    # false: try to complete all jobs
