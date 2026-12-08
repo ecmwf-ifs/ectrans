@@ -350,6 +350,15 @@ foreach( benchmark ${benchmarks} )
       endforeach()
     endforeach()
   endforeach()
+
+  # Add test for FFT992 FFT backend, if enabled
+  if( benchmark MATCHES "cpu" AND HAVE_FFT992 )
+    ecbuild_add_test( TARGET ${benchmark}-fft992
+      COMMAND ${benchmark} ARGS ${base_args} --nfld 10
+      MPI 0
+      OMP 1
+    )
+  endif()
 endforeach()
 
 # --------------------------------------------------------------------------------------------------
@@ -604,6 +613,15 @@ if( HAVE_ETRANS )
 
         endforeach()
       endforeach()
+
+      # Add test for FFT992 FFT backend, if enabled
+      if( HAVE_FFT992 )
+        ecbuild_add_test( TARGET ${benchmark}-fft992
+          COMMAND ${benchmark} ARGS ${base_args} --nfld 10
+          MPI 0
+          OMP 1
+        )
+      endif()
     endif()
   endforeach()
 
