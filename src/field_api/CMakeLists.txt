@@ -33,6 +33,10 @@ foreach(platform ${platforms})
           PUBLIC_INCLUDES  $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/src/field_api/include/ectrans>
                            $<INSTALL_INTERFACE:include/ectrans> )
 
+      if (${platform} MATCHES "gpu")
+        target_compile_definitions( ectrans_field_api_${platform_tag}${prec} PRIVATE ECTRANS_FIELD_API_GPU )
+      endif()
+
       ecbuild_target_fortran_module_directory(
           TARGET            ectrans_field_api_${platform_tag}${prec}
           MODULE_DIRECTORY  ${CMAKE_BINARY_DIR}/module/ectrans_field_api_${platform_tag}${prec}
