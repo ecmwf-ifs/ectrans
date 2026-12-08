@@ -1,24 +1,16 @@
 name: build-hpc
 
+permissions:
+  contents: read
+
 # Controls when the action will run
 on:
-
-  # Trigger the workflow on all pushes, except on tag creation
-  push:
-    branches:
-    - '**'
-    tags-ignore:
-    - '**'
-
-  # Trigger the workflow on all pull requests
-  pull_request: ~
 
   # Allow workflow to be dispatched on demand
   workflow_dispatch: ~
 
   # Trigger after public PR approved for CI
-  pull_request_target:
-    types: [labeled]
+  pull_request_target: ~
 
 env:
   ECTRANS_TOOLS: ${{ github.workspace }}/.github/tools
@@ -26,8 +18,14 @@ env:
   CACHE_SUFFIX: v1        # Increase to force new cache to be created
 
 jobs:
+  ci-approval:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: ecmwf/ci-infrastructure/actions/require-ci-approval@main
+
   should-run:
     name: decide whether to run build
+    needs: ci-approval
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -47,8 +45,8 @@ jobs:
 
   ci-hpc:
     name: ci-hpc
-    needs: should-run
-    if: ${{ needs.should-run.outputs.value == 'true' && (!github.event.pull_request.head.repo.fork && github.event.action != 'labeled' || github.event.label.name == 'approved-for-ci') }}
+    needs: [ci-approval, should-run]
+    if: needs.should-run.outputs.value == 'true'
 
     strategy:
       fail-fast: false    # false: try to complete all jobs

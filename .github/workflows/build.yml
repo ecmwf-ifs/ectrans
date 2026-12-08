@@ -1,5 +1,8 @@
 name: build
 
+permissions:
+  contents: read
+
 # Controls when the action will run
 on:
 
@@ -406,9 +409,3 @@ jobs:
         retention-days: 14
         if-no-files-found: error
 
-
-#    - name: Codecov Upload
-#      if: steps.build-test.outputs.coverage_file
-#      uses: codecov/codecov-action@v2
-#      with:
-#        files: ${{ steps.build-test.outputs.coverage_file }}

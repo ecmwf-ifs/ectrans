@@ -1,5 +1,8 @@
 name: build-ectrans4py
 
+permissions:
+  contents: read
+
 # Controls when the action will run
 on:
 
