@@ -119,11 +119,7 @@ integer(kind=jpim) :: ndgl    ! Number of latitudes
 integer(kind=jpim), allocatable :: nloen(:) ! Number of points on each latitude
 logical :: luserpnm = .false. ! Use Belusov algorithm to compute RPNM array instead of per m
 logical :: luseflt = .false. ! Use fast legendre transforms
-#ifdef WITH_FFTW
 logical :: lusefftw = .true. ! Use FFTW-compatible library for Fourier transforms
-#else
-logical :: lusefftw = .false.
-#endif
 
 ! Extra inv_trans options
 logical :: lvordiv = .false. ! Compute vorticity and divergence in grid point space
@@ -250,7 +246,7 @@ call get_command_line_arguments(nsmax, cgrid, iters, iters_warmup, nfld, nlev, l
   &                             luvder, luseflt, nopt_mem_tr, nproma, npromatr, verbosity, &
   &                             ldump_values, lprint_norms, lmeminfo, nprtrv, nprtrw, ncheck, &
   &                             lpinning, lfield_api, icall_mode, ldump_checksums, iters_checksums, &
-  &                             cchecksums_path, lalloperm, lpgp_on_gpu, lpsp_on_gpu)
+  &                             cchecksums_path, lalloperm, lpgp_on_gpu, lpsp_on_gpu, lusefftw)
 if (iters_checksums < 0) then
   if (iters_warmup > 0) then
     iters_checksums = iters_warmup
@@ -1361,7 +1357,8 @@ subroutine get_command_line_arguments(nsmax, cgrid, iters, iters_warmup, nfld, n
   &                                   verbosity, ldump_values, lprint_norms, lmeminfo, nprtrv, &
   &                                   nprtrw, ncheck, lpinning, lfield_api, icall_mode, ldump_checksums, &
   &                                   iters_checksums, &
-  &                                   cchecksums_path, lalloperm, lpgp_on_gpu, lpsp_on_gpu)
+  &                                   cchecksums_path, lalloperm, lpgp_on_gpu, lpsp_on_gpu, &
+  &                                   lusefftw)
 
 #ifdef _OPENACC
   use openacc, only: acc_init, acc_get_device_type
@@ -1401,6 +1398,7 @@ subroutine get_command_line_arguments(nsmax, cgrid, iters, iters_warmup, nfld, n
   logical, intent(inout) :: lalloperm                  ! keep FOUBUF & FOUBUF_IN allocated
   logical, intent(inout) :: lpgp_on_gpu                ! keep PGP arrays on the GPU
   logical, intent(inout) :: lpsp_on_gpu                ! keep PSP arrays on the GPU
+  logical, intent(inout) :: lusefftw
   character(len=128) :: carg          ! Storage variable for command line arguments
   integer            :: iarg          ! Argument index
 
@@ -1451,6 +1449,7 @@ subroutine get_command_line_arguments(nsmax, cgrid, iters, iters_warmup, nfld, n
       case('--scders'); lscders = .true.
       case('--uvders'); luvder = .true.
       case('--flt'); luseflt = .true.
+      case('--fft992'); lusefftw = .false.
       case('--mem-tr'); nopt_mem_tr = get_int_value('--mem-tr', iarg)
       case('--nproma'); nproma = get_int_value('--nproma', iarg)
       case('--npromatr'); npromatr = get_int_value('--npromatr', iarg)
