@@ -1,5 +1,8 @@
 name: build
 
+permissions:
+  contents: read
+
 # Controls when the action will run
 on:
 
@@ -22,29 +25,8 @@ env:
   CACHE_SUFFIX: v3        # Increase to force new cache to be created
 
 jobs:
-  should-run:
-    name: decide whether to run build
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: read
-    outputs:
-      value: ${{ steps.decision.outputs.value }}
-    steps:
-      - name: Checkout reusable workflow action
-        uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-          sparse-checkout: .github/actions/should-run
-
-      - name: Decide whether this build should run
-        id: decision
-        uses: ./.github/actions/should-run
-
   ci:
     name: ci
-    needs: should-run
-    if: needs.should-run.outputs.value == 'true'
 
     strategy:
       fail-fast: false    # false: try to complete all jobs
@@ -406,9 +388,3 @@ jobs:
         retention-days: 14
         if-no-files-found: error
 
-
-#    - name: Codecov Upload
-#      if: steps.build-test.outputs.coverage_file
-#      uses: codecov/codecov-action@v2
-#      with:
-#        files: ${{ steps.build-test.outputs.coverage_file }}

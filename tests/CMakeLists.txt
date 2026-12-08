@@ -96,6 +96,12 @@ endif()
 
 add_subdirectory( trans/adjoint )
 
+# The grid partition selector is precision independent and runs on the host.
+ecbuild_add_test( TARGET ectrans_test_sustaonl
+  SOURCES trans/test_sustaonl.F90
+  LIBS ectrans_common
+  LABELS "components" )
+
 # --------------------------------------------------------------------------------------------------
 # Add field-view metadata test
 # --------------------------------------------------------------------------------------------------
@@ -273,10 +279,10 @@ foreach( benchmark ${benchmarks} )
         ectrans_checksum_reference_name( reference_name ${benchmark} T${t} ${grid} nfld10 nlev20 niter${niter} scders0 uvders0 vordiv0 flt0 )
         ectrans_add_checksum_reference_tests( ${test_name} ${reference_name} )
 
-        # Check it works with --keep-pgp-arrays-on-device (gpu only). This flag is incompatible
-        # with --dump-checksums (grid-point data is not synced to the host), so correctness here
-        # relies solely on --check against the spectral-space round-trip error.
         if( ${benchmark} MATCHES "gpu" )
+          # Check it works with --keep-pgp-arrays-on-device (gpu only). This flag is incompatible
+          # with --dump-checksums (grid-point data is not synced to the host), so correctness here
+          # relies solely on --check against the spectral-space round-trip error.
           set( test_name ${base_title}_nfld10_nlev20_pgp_on_gpu )
           ecbuild_add_test( TARGET ${test_name}
               COMMAND ${benchmark}
@@ -286,10 +292,13 @@ foreach( benchmark ${benchmarks} )
           )
           ectrans_set_test_properties( ${test_name} )
 
+          # Check it works with --keep-psp-arrays-on-device (gpu only). This flag is incompatible
+          # with all diagnostic flags, so we cannot check correctness at all here.
           set( test_name ${base_title}_nfld10_nlev20_psp_on_gpu )
           ecbuild_add_test( TARGET ${test_name}
               COMMAND ${benchmark}
-              ARGS ${base_args} --nfld 10 --nlev 20 --keep-psp-arrays-on-device
+              ARGS --truncation ${t} --grid ${grid} --callmode ${callmode} --niter ${niter}
+                   --niter-checksums 0 --meminfo -v  --nfld 10 --nlev 20 --keep-psp-arrays-on-device
               MPI ${mpi}
               OMP ${omp}
           )
