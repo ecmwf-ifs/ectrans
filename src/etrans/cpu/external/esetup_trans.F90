@@ -86,9 +86,9 @@ USE TPM_GEN         ,ONLY : NERR, NOUT, NPRINTLEV, MSETUP0,    &
 USE TPM_DIM         ,ONLY : R
 USE TPM_DISTR       ,ONLY : D
 USE TPM_GEOMETRY    ,ONLY : G
+USE TPM_FFT         ,ONLY : TFFT, JP_FFT_BACKEND_FFT992, JP_FFT_BACKEND_FFTW
 #ifdef WITH_FFT992
-USE TPMALD_FFT      ,ONLY : TALD, ALDFFT_RESOL
-USE TPM_FFT992      ,ONLY : T992, FFT992_RESOL
+USE TPM_FFT992      ,ONLY : T992, FFT992_RESOL, TALD, ALDFFT_RESOL
 #endif
 #ifdef WITH_FFTW
 USE TPM_FFTW        ,ONLY : TW, FFTW_RESOL
@@ -186,9 +186,7 @@ IF(LLP1) WRITE(NOUT,*) '=== DEFINING RESOLUTION ',NCUR_RESOL
 G%LREDUCED_GRID = .FALSE.
 D%LGRIDONLY = .FALSE.
 D%LSPLIT = .FALSE.
-#ifdef WITH_FFT992
-TALD%LFFT992=.TRUE. ! Use FFT992 interface for FFTs
-#endif
+TFFT%IFFT_BACKEND = JP_FFT_BACKEND_FFTW
 #ifdef WITH_FFTW
 TW%LALL_FFTW=.FALSE. ! transform fields one at a time
 #endif
@@ -275,16 +273,19 @@ ENDIF
 #endif
 
 IF(PRESENT(LDUSEFFTW)) THEN
-#ifndef WITH_FFTW
-  IF(LDUSEFFTW) CALL ABORT_TRANS('ESETUP_TRANS: FFTW backend requested but FFTW is not enabled in this build')
+  IF (LDUSEFFTW) THEN
+#ifdef WITH_FFTW
+    TFFT%IFFT_BACKEND = JP_FFT_BACKEND_FFTW
+#else
+    CALL ABORT_TRANS('ESETUP_TRANS: FFTW backend requested but FFTW is not enabled in this build')
 #endif
+  ELSE
 #ifdef WITH_FFT992
-  TALD%LFFT992=.NOT.LDUSEFFTW
+    TFFT%IFFT_BACKEND = JP_FFT_BACKEND_FFT992
+#else
+    CALL ABORT_TRANS('ESETUP_TRANS: non-FFTW backend requested but FFT992 is not enabled in this build')
 #endif
-ELSE
-#ifdef WITH_FFT992
-  TALD%LFFT992=.TRUE.
-#endif
+  ENDIF
 ENDIF
 
 !     Setup resolution dependent structures

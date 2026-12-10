@@ -138,7 +138,7 @@ logical :: lsyncstats = .false.
 logical :: lstatscpu = .false.
 logical :: lstats_mem = .false.
 logical :: lxml_stats = .false.
-logical :: lfftw = .false. ! Use FFTW for Fourier transforms
+logical :: lfftw = .true. ! Use FFTW for Fourier transforms
 logical :: lvordiv = .false.
 logical :: lscders = .false.
 logical :: luvders = .false.
@@ -240,7 +240,7 @@ luse_mpi = detect_mpirun()
 call get_command_line_arguments(nlon, nlat, nsmax, nmsmax, iters, iters_warmup, iters_checksums, nfld, nlev, &
                               & lvordiv, lscders, luvders, nproma, verbosity, ldump_values, ldump_checksums, &
                               & lprint_norms, lmeminfo, nprgpns, nprgpew, nprtrv, nprtrw, ncheck, &
-                              & cchecksums_path, lalloperm)
+                              & cchecksums_path, lalloperm, lfftw)
 if (iters_checksums < 0) then
   if (iters_warmup > 0) then
     iters_checksums = iters_warmup
@@ -1126,7 +1126,7 @@ subroutine get_command_line_arguments(nlon, nlat, nsmax, nmsmax, &
   &                                   iters, iters_warmup, iters_checksums, nfld, nlev, lvordiv, lscders, luvders, &
   &                                   nproma, verbosity, ldump_values, ldump_checksums, lprint_norms, &
   &                                   lmeminfo, nprgpns, nprgpew, nprtrv, nprtrw, ncheck,cchecksums_path, &
-  &                                   lalloperm)
+  &                                   lalloperm, lfftw)
 
   integer, intent(inout) :: nlon            ! Zonal dimension
   integer, intent(inout) :: nlat            ! Meridional dimension
@@ -1153,6 +1153,7 @@ subroutine get_command_line_arguments(nlon, nlat, nsmax, nmsmax, &
   integer, intent(inout) :: nprtrw          ! Size of W set (spectral decomposition)
   integer, intent(inout) :: ncheck          ! The multiplier of the machine epsilon used as a
                                             ! tolerance for correctness checking
+  logical, intent(inout) :: lfftw           ! Use FFTW FFT backend
   character(len=1024), intent(inout) :: cchecksums_path ! path to export checksum files
   logical, intent(inout) :: lalloperm                  ! keep FOUBUF & FOUBUF_IN allocated
   character(len=128) :: carg          ! Storage variable for command line arguments
@@ -1214,6 +1215,7 @@ subroutine get_command_line_arguments(nlon, nlat, nsmax, nmsmax, &
       case('--nprtrw'); nprtrw = get_int_value('--nprtrw', iarg)
       case('-c', '--check'); ncheck = get_int_value('-c', iarg)
       case('--deallocate-foubuf-temps'); lalloperm = .false.
+      case('--fft992'); lfftw = .false.
       case default
         call parsing_failed("Unrecognised argument: " // trim(carg))
 
