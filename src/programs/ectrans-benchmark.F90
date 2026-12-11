@@ -979,7 +979,7 @@ if (lprint_norms .or. ncheck > 0) then
     if (myproc == 1) then
       ! If the maximum spectral norm error across all fields is greater than 100 times the machine
       ! epsilon, fail the test
-      if (zmaxerrg > real(ncheck, jprb) * epsilon(1.0_jprb)) then
+      if (abs(zmaxerrg) > real(ncheck, jprb) * epsilon(1.0_jprb)) then
         write(nout, '(a)') '*******************************'
         write(nout, '(a)') 'Correctness test failed'
         write(nout, '(a,1e9.2)') 'Maximum spectral norm error = ', zmaxerrg
