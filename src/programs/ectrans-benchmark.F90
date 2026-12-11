@@ -1563,8 +1563,11 @@ subroutine initialize_2d_spectral_field(nsmax, field)
   integer, allocatable :: my_zon_wns(:)
 
   ! Choose a spherical harmonic to initialize arrays
-  integer, parameter :: m_num = 4  ! Zonal wavenumber
-  integer, parameter :: l_num = 19  ! Total wavenumber
+  integer :: m_num  ! Zonal wavenumber
+  integer :: l_num  ! Total wavenumber
+
+  l_num = min(19, nsmax)
+  m_num = min(4, l_num)
 
   ! First initialise all spectral coefficients to zero
   field(:) = 0.0
