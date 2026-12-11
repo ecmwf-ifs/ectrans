@@ -141,6 +141,13 @@ CONTAINS
       IVSET(J) = YLGP(J)%IVSET
     ENDDO
 
+    ! The local spectral views must match the grid-point fields assigned to this V-set
+    IF (IF_FS /= 2*IF_UV + IF_SCALAR .OR. SIZE(YDSPVDIV) /= IF_UV) THEN
+      WRITE(0,*) 'DIR_TRANS_VIEW_CTL: MYSETV, IF_FS, SIZE(YDSPVVOR), SIZE(YDSPVSCALAR) = ', &
+        & MYSETV, IF_FS, IF_UV, IF_SCALAR
+      CALL ABORT_TRANS('DIR_TRANS_VIEW_CTL: local spectral and grid-point field counts are inconsistent')
+    ENDIF
+
     ! Prepare everything
     ALLOCATOR = MAKE_BUFFERED_ALLOCATOR()
     HTRGTOL = PREPARE_TRGTOL(ALLOCATOR,IF_GP,IF_FS)
