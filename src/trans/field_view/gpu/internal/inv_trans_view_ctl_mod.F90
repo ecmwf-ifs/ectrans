@@ -175,6 +175,13 @@ CONTAINS
       IF (YDGVSCALAR_NS(J)%IVSET == MYSETV .OR. YDGVSCALAR_NS(J)%IVSET == -1) IF_SCDERS = IF_SCDERS + 1
     ENDDO
 
+    ! The local spectral views must match the grid-point fields assigned to this V-set
+    IF (SIZE(YDSPVVOR) /= IF_UV .OR. SIZE(YDSPVDIV) /= IF_UV .OR. SIZE(YDSPVSCALAR) /= IF_SCALARS) THEN
+      WRITE(0,*) 'INV_TRANS_VIEW_CTL: MYSETV, IF_UV, SIZE(YDSPVVOR), IF_SCALARS, SIZE(YDSPVSCALAR) = ', &
+        & MYSETV, IF_UV, SIZE(YDSPVVOR), IF_SCALARS, SIZE(YDSPVSCALAR)
+      CALL ABORT_TRANS('INV_TRANS_VIEW_CTL: local spectral and grid-point field counts are inconsistent')
+    ENDIF
+
     ! Initialize potentially unset offsets
     KSCALARS_NSDER_OFFSET = -1
     KUV_EWDER_OFFSET = -1

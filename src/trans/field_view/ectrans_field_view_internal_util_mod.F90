@@ -18,6 +18,7 @@ USE ECTRANS_FIELD_VIEW_MOD, ONLY : FIELD_VIEW, FIELD_VIEW_GET_DATA_PTR, FIELD_VI
   & FIELD_VIEW_GET_EXTENT, FIELD_VIEW_GET_DIM_ROLE, FIELD_VIEW_GET_EXTENT_BY_ROLE, &
   & FIELD_VIEW_DIM_ROLE
 USE ABORT_TRANS_MOD, ONLY : ABORT_TRANS
+USE TPM_DISTR, ONLY : MYSETV
 IMPLICIT NONE
 PRIVATE
 PUBLIC :: SPEC_VIEW, GRID_VIEW, LS, LG, VSET
@@ -184,11 +185,11 @@ FUNCTION LS_COUNT(YLFL) RESULT(IOFF)
       CASE (1)
         ILEN = 1
       CASE (2)
-        ! Shape (NLEVS, NSPEC) -> NLEVS SPEC_VIEW of size NSPEC
-        ILEN = FIELD_VIEW_GET_EXTENT(YLFL(JFLD), 1)
+        ! Shape (NLEVS, NSPEC) -> one SPEC_VIEW of size NSPEC per level held by this V-set
+        ILEN = LS_NLOC(YLFL(JFLD))
       CASE (3)
-        ! Shape (NLEVS, NSPEC, NFIELDS) -> NLEVS*NFIELDS SPEC_VIEW of size NSPEC
-        ILEN = FIELD_VIEW_GET_EXTENT(YLFL(JFLD), 1) * FIELD_VIEW_GET_EXTENT(YLFL(JFLD), 3)
+        ! Shape (NLEVS, NSPEC, NFIELDS) -> as above, for each of the NFIELDS
+        ILEN = LS_NLOC(YLFL(JFLD)) * FIELD_VIEW_GET_EXTENT(YLFL(JFLD), 3)
       CASE (4)
         CALL ABORT_TRANS("LS not implemeted for RANK 4")
       CASE DEFAULT
@@ -199,6 +200,33 @@ FUNCTION LS_COUNT(YLFL) RESULT(IOFF)
   ENDDO
 
 END FUNCTION LS_COUNT
+
+FUNCTION LS_NLOC(YLF) RESULT(INLOC)
+  ! Number of levels of the spectral field YLF (shape (NLEVS, NSPEC[, NFIELDS])) held by this
+  ! V-set. If YLF has an IVSET, only the levels assigned to MYSETV are local, and they are stored
+  ! in the first rows of the array, as in the non-view API (KVSETSC2, KVSETSC3A, ...). Any extra
+  ! rows (e.g. a surface field allocated on every task but owned by one V-set) must be ignored,
+  ! otherwise the spectral and grid-point views disagree on the number of local fields.
+  TYPE(FIELD_VIEW), INTENT(IN) :: YLF
+  INTEGER(KIND=JPIM) :: INLOC
+  TYPE(VSET) :: YL_VSET
+  INTEGER(KIND=JPIM) :: INLEV
+  CHARACTER(LEN=16) :: CLNLOC, CLNLEV
+
+  INLEV = FIELD_VIEW_GET_EXTENT(YLF, 1)
+  CALL GET_VSET(YLF, YL_VSET)
+  IF (ASSOCIATED(YL_VSET%PTR)) THEN
+    INLOC = COUNT(YL_VSET%PTR - YL_VSET%BASE + 1 == MYSETV)
+    IF (INLOC > INLEV) THEN
+      CALL TO_STR(INLOC, CLNLOC)
+      CALL TO_STR(INLEV, CLNLEV)
+      CALL ABORT_TRANS("LS FAILURE: IVSET assigns " // TRIM(CLNLOC) // " levels to this V-set &
+        &but the spectral field only has " // TRIM(CLNLEV))
+    ENDIF
+  ELSE
+    INLOC = INLEV
+  ENDIF
+END FUNCTION LS_NLOC
 
 SUBROUTINE LG2RB(LG2RBV, YLF, YD_VSET)
   ! Creation of a list of GRID_VIEW encapsulating the layer of an input FIELD_VIEW field
@@ -426,12 +454,13 @@ SUBROUTINE LS1RB(LS1RBV, YLF)
 
 END SUBROUTINE LS1RB
 
-SUBROUTINE LS2RB(LS2RBV,YLF)
+SUBROUTINE LS2RB(LS2RBV,YLF,KNLOC)
   ! Creation of a list of SPEC_VIEW, each of them encapsulating a layer of an input FIELD_VIEW field.
   ! Given YLF dimensioned(NLEVS, NSPEC) as input,
-  ! the output list size will contain (NLEVS) elements dimensioned(NSPEC)
+  ! the output list size will contain (KNLOC) elements dimensioned(NSPEC), for the first KNLOC levels
   TYPE (FIELD_VIEW), POINTER, INTENT (IN) :: YLF
   TYPE (SPEC_VIEW), INTENT(INOUT) :: LS2RBV (:)
+  INTEGER(KIND=JPIM), INTENT(IN) :: KNLOC
 
   REAL(KIND=JPRB), POINTER :: ZZ1 (:)
   REAL(KIND=JPRB), POINTER :: ZZ2 (:,:)
@@ -444,10 +473,10 @@ SUBROUTINE LS2RB(LS2RBV,YLF)
   CALL FIELD_VIEW_GET_DATA_PTR(YLF, ZZ2)
   CALL FIELD_VIEW_GET_NAME_PTR(YLF,CNAME)
 
-  IF (SIZE(LS2RBV) /= SIZE (ZZ2, 1) ) CALL ABORT_TRANS("Error - incorrect size for LS2RBV")
+  IF (SIZE(LS2RBV) /= KNLOC ) CALL ABORT_TRANS("Error - incorrect size for LS2RBV")
   JCOUNT = 1
 
-  DO JLEV = LBOUND (ZZ2, 1), UBOUND (ZZ2, 1)
+  DO JLEV = LBOUND (ZZ2, 1), LBOUND (ZZ2, 1) + KNLOC - 1
     ZZ1 => ZZ2 (JLEV, :)
 
 #ifdef ACCGPU
@@ -463,12 +492,14 @@ SUBROUTINE LS2RB(LS2RBV,YLF)
   ENDDO
 END SUBROUTINE LS2RB
 
-SUBROUTINE LS3RB(LS3RBV,YLF)
+SUBROUTINE LS3RB(LS3RBV,YLF,KNLOC)
   ! Creation of a list of SPEC_VIEW, each of them encapsulating a layer of an input FIELD_VIEW field.
   ! Given YLF dimensioned(NLEVS, NSPEC, NFIELDS) as input,
-  ! the output list size will contain (NLEVS*NFIELDS) SPEC_VIEW, each of them dimensioned(NSPEC)
+  ! the output list size will contain (KNLOC*NFIELDS) SPEC_VIEW, each of them dimensioned(NSPEC),
+  ! for the first KNLOC levels
   TYPE (FIELD_VIEW), POINTER, INTENT (IN) :: YLF
   TYPE (SPEC_VIEW), INTENT(INOUT) :: LS3RBV (:)
+  INTEGER(KIND=JPIM), INTENT(IN) :: KNLOC
 
   REAL(KIND=JPRB), POINTER :: ZZ3 (:,:,:)
   CHARACTER(LEN=:), POINTER :: CNAME
@@ -482,11 +513,11 @@ SUBROUTINE LS3RB(LS3RBV,YLF)
   CALL FIELD_VIEW_GET_DATA_PTR(YLF, ZZ3)
   CALL FIELD_VIEW_GET_NAME_PTR(YLF,CNAME)
 
-  IF (SIZE(LS3RBV) /=SIZE (ZZ3, 1) * SIZE (ZZ3, 3) ) CALL ABORT_TRANS("Error - incorrect size for LS3RBV")
+  IF (SIZE(LS3RBV) /= KNLOC * SIZE (ZZ3, 3) ) CALL ABORT_TRANS("Error - incorrect size for LS3RBV")
 
   JCOUNT = 1
   DO JFLD = LBOUND (ZZ3, 3), UBOUND (ZZ3, 3)
-    DO JLEV = LBOUND (ZZ3, 1), UBOUND (ZZ3, 1)
+    DO JLEV = LBOUND (ZZ3, 1), LBOUND (ZZ3, 1) + KNLOC - 1
       ZZ1 => ZZ3 (JLEV, :, JFLD)
 
 #ifdef ACCGPU
@@ -509,7 +540,7 @@ TYPE (FIELD_VIEW), TARGET, INTENT(IN) :: YLFL (:) ! input list of FIELD_BASIC_PT
 TYPE (SPEC_VIEW), INTENT(INOUT) :: LSV (:)        ! output list of SPEC_VIEW
 INTEGER(KIND=JPIM) :: IOFF
 
-INTEGER(KIND=JPIM) :: ILEN, JFLD
+INTEGER(KIND=JPIM) :: ILEN, JFLD, INLOC
 
 TYPE (FIELD_VIEW), POINTER:: YLF
 
@@ -526,13 +557,15 @@ DO JFLD = 1, SIZE (YLFL)
       ILEN = 1
       CALL LS1RB(LSV(IOFF+1:IOFF+ILEN),YLF)
     CASE (2)
-      ! Shape (NLEVS, NSPEC) -> NLEVS SPEC_VIEW of size NSPEC
-      ILEN = FIELD_VIEW_GET_EXTENT(YLF, 1)
-      CALL LS2RB(LSV(IOFF+1:IOFF+ILEN),YLF)
+      ! Shape (NLEVS, NSPEC) -> INLOC SPEC_VIEW of size NSPEC (INLOC levels held by this V-set)
+      INLOC = LS_NLOC(YLF)
+      ILEN = INLOC
+      CALL LS2RB(LSV(IOFF+1:IOFF+ILEN),YLF,INLOC)
     CASE (3)
-      ! Shape (NLEVS, NSPEC, NFIELDS) -> NLEVS*NFIELDS SPEC_VIEW of size NSPEC
-      ILEN = FIELD_VIEW_GET_EXTENT(YLF, 1) * FIELD_VIEW_GET_EXTENT(YLF, 3)
-      CALL LS3RB(LSV(IOFF+1:IOFF+ILEN),YLF)
+      ! Shape (NLEVS, NSPEC, NFIELDS) -> INLOC*NFIELDS SPEC_VIEW of size NSPEC
+      INLOC = LS_NLOC(YLF)
+      ILEN = INLOC * FIELD_VIEW_GET_EXTENT(YLF, 3)
+      CALL LS3RB(LSV(IOFF+1:IOFF+ILEN),YLF,INLOC)
     CASE (4)
       CALL ABORT_TRANS("LS not implemeted for RANK 4")
     CASE DEFAULT
