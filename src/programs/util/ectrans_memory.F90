@@ -193,10 +193,10 @@ contains
         mem = c_allocate_var(required_bytes(shape,c_float))
         call c_f_pointer(mem, array, shape)
 #ifdef OMPGPU
-        !$OMP TARGET ENTER DATA MAP(TO:array) IF(device_resident_ .and. size(array) > 0)
+        !$OMP TARGET ENTER DATA MAP(TO:array) IF(device_resident_ .and. size(array,kind=c_size_t) > 0_c_size_t)
 #endif
 #ifdef ACCGPU
-        !$ACC ENTER DATA COPYIN(array) IF(device_resident_ .and. size(array) > 0)
+        !$ACC ENTER DATA COPYIN(array) IF(device_resident_ .and. size(array,kind=c_size_t) > 0_c_size_t)
 #endif
     end subroutine
 
@@ -208,10 +208,10 @@ contains
         mem = c_allocate_var(required_bytes(shape,c_float))
         call c_f_pointer(mem, array, shape)
 #ifdef OMPGPU
-        !$OMP TARGET ENTER DATA MAP(TO:array) IF(device_resident_ .and. size(array) > 0)
+        !$OMP TARGET ENTER DATA MAP(TO:array) IF(device_resident_ .and. size(array,kind=c_size_t) > 0_c_size_t)
 #endif
 #ifdef ACCGPU
-        !$ACC ENTER DATA COPYIN(array) IF(device_resident_ .and. size(array) > 0)
+        !$ACC ENTER DATA COPYIN(array) IF(device_resident_ .and. size(array,kind=c_size_t) > 0_c_size_t)
 #endif
     end subroutine
 
@@ -223,10 +223,10 @@ contains
         mem = c_allocate_var(required_bytes(shape,c_float))
         call c_f_pointer(mem, array, shape)
 #ifdef OMPGPU
-        !$OMP TARGET ENTER DATA MAP(TO:array) IF(device_resident_ .and. size(array) > 0)
+        !$OMP TARGET ENTER DATA MAP(TO:array) IF(device_resident_ .and. size(array,kind=c_size_t) > 0_c_size_t)
 #endif
 #ifdef ACCGPU
-        !$ACC ENTER DATA COPYIN(array) IF(device_resident_ .and. size(array) > 0)
+        !$ACC ENTER DATA COPYIN(array) IF(device_resident_ .and. size(array,kind=c_size_t) > 0_c_size_t)
 #endif
     end subroutine
 
@@ -238,10 +238,10 @@ contains
         mem = c_allocate_var(required_bytes(shape,c_float))
         call c_f_pointer(mem, array, shape)
 #ifdef OMPGPU
-        !$OMP TARGET ENTER DATA MAP(TO:array) IF(device_resident_ .and. size(array) > 0)
+        !$OMP TARGET ENTER DATA MAP(TO:array) IF(device_resident_ .and. size(array,kind=c_size_t) > 0_c_size_t)
 #endif
 #ifdef ACCGPU
-        !$ACC ENTER DATA COPYIN(array) IF(device_resident_ .and. size(array) > 0)
+        !$ACC ENTER DATA COPYIN(array) IF(device_resident_ .and. size(array,kind=c_size_t) > 0_c_size_t)
 #endif
     end subroutine
 
@@ -253,10 +253,10 @@ contains
         mem = c_allocate_var(required_bytes(shape,c_double))
         call c_f_pointer(mem, array, shape)
 #ifdef OMPGPU
-        !$OMP TARGET ENTER DATA MAP(TO:array) IF(device_resident_ .and. size(array) > 0)
+        !$OMP TARGET ENTER DATA MAP(TO:array) IF(device_resident_ .and. size(array,kind=c_size_t) > 0_c_size_t)
 #endif
 #ifdef ACCGPU
-        !$ACC ENTER DATA COPYIN(array) IF(device_resident_ .and. size(array) > 0)
+        !$ACC ENTER DATA COPYIN(array) IF(device_resident_ .and. size(array,kind=c_size_t) > 0_c_size_t)
 #endif
     end subroutine
 
@@ -268,10 +268,10 @@ contains
         mem = c_allocate_var(required_bytes(shape,c_double))
         call c_f_pointer(mem, array, shape)
 #ifdef OMPGPU
-        !$OMP TARGET ENTER DATA MAP(TO:array) IF(device_resident_ .and. size(array) > 0)
+        !$OMP TARGET ENTER DATA MAP(TO:array) IF(device_resident_ .and. size(array,kind=c_size_t) > 0_c_size_t)
 #endif
 #ifdef ACCGPU
-        !$ACC ENTER DATA COPYIN(array) IF(device_resident_ .and. size(array) > 0)
+        !$ACC ENTER DATA COPYIN(array) IF(device_resident_ .and. size(array,kind=c_size_t) > 0_c_size_t)
 #endif
     end subroutine
 
@@ -283,10 +283,10 @@ contains
         mem = c_allocate_var(required_bytes(shape,c_double))
         call c_f_pointer(mem, array, shape)
 #ifdef OMPGPU
-        !$OMP TARGET ENTER DATA MAP(TO:array) IF(device_resident_ .and. size(array) > 0)
+        !$OMP TARGET ENTER DATA MAP(TO:array) IF(device_resident_ .and. size(array,kind=c_size_t) > 0_c_size_t)
 #endif
 #ifdef ACCGPU
-        !$ACC ENTER DATA COPYIN(array) IF(device_resident_ .and. size(array) > 0)
+        !$ACC ENTER DATA COPYIN(array) IF(device_resident_ .and. size(array,kind=c_size_t) > 0_c_size_t)
 #endif
     end subroutine
 
@@ -298,10 +298,10 @@ contains
         mem = c_allocate_var(required_bytes(shape,c_double))
         call c_f_pointer(mem, array, shape)
 #ifdef OMPGPU
-        !$OMP TARGET ENTER DATA MAP(TO:array) IF(device_resident_ .and. size(array) > 0)
+        !$OMP TARGET ENTER DATA MAP(TO:array) IF(device_resident_ .and. size(array,kind=c_size_t) > 0_c_size_t)
 #endif
 #ifdef ACCGPU
-        !$ACC ENTER DATA COPYIN(array) IF(device_resident_ .and. size(array) > 0)
+        !$ACC ENTER DATA COPYIN(array) IF(device_resident_ .and. size(array,kind=c_size_t) > 0_c_size_t)
 #endif
     end subroutine
 
@@ -676,46 +676,46 @@ contains
     end subroutine
 
     subroutine update_device_real32_r2(array)
-        use, intrinsic :: iso_c_binding, only: c_float
+        use, intrinsic :: iso_c_binding, only: c_float, c_size_t
         real(c_float), pointer, intent(in) :: array(:,:)
 #ifdef ACCGPU
         !$acc update device(array) if_present
 #endif
 #ifdef OMPGPU
-        !$omp target update to(array) if(size(array) > 0)
+        !$omp target update to(array) if(size(array,kind=c_size_t) > 0_c_size_t)
 #endif
     end subroutine update_device_real32_r2
 
     subroutine update_device_real64_r2(array)
-        use, intrinsic :: iso_c_binding, only: c_double
+        use, intrinsic :: iso_c_binding, only: c_double, c_size_t
         real(c_double), pointer, intent(in) :: array(:,:)
 #ifdef ACCGPU
         !$acc update device(array) if_present
 #endif
 #ifdef OMPGPU
-        !$omp target update to(array) if(size(array) > 0)
+        !$omp target update to(array) if(size(array,kind=c_size_t) > 0_c_size_t)
 #endif
     end subroutine update_device_real64_r2
 
     subroutine update_device_real32_r3(array)
-        use, intrinsic :: iso_c_binding, only: c_float
+        use, intrinsic :: iso_c_binding, only: c_float, c_size_t
         real(c_float), pointer, intent(in) :: array(:,:,:)
 #ifdef ACCGPU
         !$acc update device(array) if_present
 #endif
 #ifdef OMPGPU
-        !$omp target update to(array) if(size(array) > 0)
+        !$omp target update to(array) if(size(array,kind=c_size_t) > 0_c_size_t)
 #endif
     end subroutine update_device_real32_r3
 
     subroutine update_device_real64_r3(array)
-        use, intrinsic :: iso_c_binding, only: c_double
+        use, intrinsic :: iso_c_binding, only: c_double, c_size_t
         real(c_double), pointer, intent(in) :: array(:,:,:)
 #ifdef ACCGPU
         !$acc update device(array) if_present
 #endif
 #ifdef OMPGPU
-        !$omp target update to(array) if(size(array) > 0)
+        !$omp target update to(array) if(size(array,kind=c_size_t) > 0_c_size_t)
 #endif
     end subroutine update_device_real64_r3
 end module
