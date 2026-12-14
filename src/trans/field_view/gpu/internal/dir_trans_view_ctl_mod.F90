@@ -137,7 +137,7 @@ CONTAINS
     ALLOCATE(IVSET(IF_GP))
     IF_FS = 0
     DO J = 1, IF_GP
-      IF (YLGP(J)%IVSET == MYSETV .OR. YLGP(J)%IVSET == -1) IF_FS = IF_FS + 1
+      IF (YLGP(J)%IVSET == MYSETV) IF_FS = IF_FS + 1
       IVSET(J) = YLGP(J)%IVSET
     ENDDO
 

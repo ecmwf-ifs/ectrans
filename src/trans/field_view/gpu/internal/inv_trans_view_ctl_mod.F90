@@ -160,20 +160,11 @@ CONTAINS
     IF_UV_G = SIZE(YDGVU)
     IF_SCALARS_G = SIZE(YDGVSCALAR)
     IF_SCDERS_G = SIZE(YDGVSCALAR_NS)
-    ! Compute Vertical domain decomposition
 
-    IF_UV = 0
-    DO J = 1, IF_UV_G
-      IF (YDGVU(J)%IVSET == MYSETV .OR. YDGVU(J)%IVSET == -1) IF_UV = IF_UV + 1
-    ENDDO
-    IF_SCALARS = 0
-    DO J = 1, IF_SCALARS_G
-      IF (YDGVSCALAR(J)%IVSET == MYSETV .OR. YDGVSCALAR(J)%IVSET == -1) IF_SCALARS = IF_SCALARS + 1
-    ENDDO
-    IF_SCDERS = 0
-    DO J = 1, IF_SCDERS_G
-      IF (YDGVSCALAR_NS(J)%IVSET == MYSETV .OR. YDGVSCALAR_NS(J)%IVSET == -1) IF_SCDERS = IF_SCDERS + 1
-    ENDDO
+    ! Compute Vertical domain decomposition
+    IF_UV = COUNT([ (YDGVU(J)%IVSET == MYSETV, J = 1, IF_UV_G) ])
+    IF_SCALARS = COUNT([ (YDGVSCALAR(J)%IVSET == MYSETV, J = 1, IF_SCALARS_G) ])
+    IF_SCDERS = COUNT([ (YDGVSCALAR_NS(J)%IVSET == MYSETV, J = 1, IF_SCDERS_G) ])
 
     ! Initialize potentially unset offsets
     KSCALARS_NSDER_OFFSET = -1

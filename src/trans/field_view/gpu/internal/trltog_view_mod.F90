@@ -206,7 +206,7 @@ CONTAINS
     ! Prepare receiver arrays
     ! find number of fields on a certain V-set
     IF(NPRTRV == 1) THEN
-      ! This is needed because KVSET(JFLD) == -1 if there is only one V-set
+      ! This is needed because KVSET(JFLD) == 1 if there is only one V-set
       IRECV_FIELD_COUNT(1) = KF_GP
     ELSE
       IRECV_FIELD_COUNT(:) = 0
@@ -311,7 +311,7 @@ CONTAINS
       ! Input is KF_GP fields. We find the resulting KF_FS fields.
       IFLDS = 0
       DO JFLD=1,KF_GP
-        IF(KVSET(JFLD) == MYSETV .OR. KVSET(JFLD) == -1) THEN
+        IF (KVSET(JFLD) == MYSETV) THEN
           IFLDS = IFLDS+1
           IFLDA(IFLDS,1) = JFLD
         ENDIF
@@ -323,7 +323,7 @@ CONTAINS
       CALL PE2SET(IRECV,ISETA,ISETB,ISETW,ISETV)
       IFLDS = 0
       DO JFLD=1,KF_GP
-        IF(KVSET(JFLD) == ISETV .OR. KVSET(JFLD) == -1 ) THEN
+        IF (KVSET(JFLD) == ISETV) THEN
           IFLDS = IFLDS+1
           IFLDA(IFLDS,1+INR)=JFLD
         ENDIF
