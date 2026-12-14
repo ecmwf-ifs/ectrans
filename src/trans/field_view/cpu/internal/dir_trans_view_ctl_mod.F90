@@ -111,8 +111,8 @@ ELSE
 
   ! The local spectral views must match the grid-point fields assigned to this V-set
   IF (IF_FS /= 2*SIZE(YDSPVVOR) + SIZE(YDSPVSCALAR) .OR. SIZE(YDSPVVOR) /= SIZE(YDSPVDIV)) THEN
-    WRITE(0,*) 'DIR_TRANS_VIEW_CTL: MYSETV, IF_FS, SIZE(YDSPVVOR), SIZE(YDSPVSCALAR) = ', &
-      & MYSETV, IF_FS, SIZE(YDSPVVOR), SIZE(YDSPVSCALAR)
+    WRITE(0,*) 'DIR_TRANS_VIEW_CTL: MYSETV, IF_FS, SIZE(YDSPVVOR), SIZE(YDSPVDIV), &
+      &SIZE(YDSPVSCALAR) = ', MYSETV, IF_FS, SIZE(YDSPVVOR), SIZE(YDSPVDIV), SIZE(YDSPVSCALAR)
     CALL ABOR1('DIR_TRANS_VIEW_CTL: local spectral and grid-point field counts are inconsistent')
   ENDIF
 
