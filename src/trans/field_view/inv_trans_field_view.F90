@@ -127,6 +127,10 @@ IF (SIZE(YDGPU) > 0) THEN
 
   ! Convert list of spectral vector fields into a list of 2D SPEC_VIEW
   IFLDSPVOR = LS_COUNT(YDSPVOR)
+  IF (IFLDSPVOR /= LS_COUNT(YDSPDIV)) THEN
+    CALL ABORT_TRANS("[INV_TRANS_FIELD_VIEW] YDSPVOR and YDSPDIV have inconsistent V-set &
+      &decompositions")
+  ENDIF
   ALLOCATE(YLSPVVOR(IFLDSPVOR))
   ALLOCATE(YLSPVDIV(IFLDSPVOR))
   CALL LS(YDSPVOR, YLSPVVOR)
