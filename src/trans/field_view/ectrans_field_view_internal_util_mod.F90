@@ -18,6 +18,7 @@ USE ECTRANS_FIELD_VIEW_MOD, ONLY : FIELD_VIEW, FIELD_VIEW_GET_DATA_PTR, FIELD_VI
   & FIELD_VIEW_GET_EXTENT, FIELD_VIEW_GET_DIM_ROLE, FIELD_VIEW_GET_EXTENT_BY_ROLE, &
   & FIELD_VIEW_DIM_ROLE
 USE ABORT_TRANS_MOD, ONLY : ABORT_TRANS
+USE TPM_DISTR, ONLY: NPRTRV
 IMPLICIT NONE
 PRIVATE
 PUBLIC :: SPEC_VIEW, GRID_VIEW, LS, LG, VSET
@@ -346,7 +347,8 @@ SUBROUTINE LG(YLFL, LGV, YD_VSET)
   ! Creation of a list of GRID_VIEW from a list YLFL of FIELD_VIEW
   ! For each field of YLFL, the IVSET of the matching spectral field can be provided
   ! through the optional IVSET argument. If IVSET is not provided, the IVSET of the
-  ! generated GRID_VIEW is set to a default value (1).
+  ! generated GRID_VIEW is set to a default value (1). This is only valid when there is a
+  ! single V-set (NPRTRV == 1), so we abort otherwise, as the non-view API does.
   TYPE (FIELD_VIEW),TARGET, INTENT(IN) :: YLFL (:)      ! input list of FIELD_VIEW
   TYPE (GRID_VIEW), INTENT(INOUT) :: LGV (:) ! output list of GRID_VIEW
   TYPE(VSET), INTENT(IN), OPTIONAL :: YD_VSET(:)
@@ -355,9 +357,25 @@ SUBROUTINE LG(YLFL, LGV, YD_VSET)
   TYPE(VSET) :: YL_VSET_NULL
   INTEGER(KIND=JPIM) :: IOFF
   INTEGER(KIND=JPIM) :: ILEN, JFLD
+  LOGICAL :: LL_HAS_VSET
+  CHARACTER(LEN=16) :: CLFLD, CLNPRTRV
 
   IF (PRESENT(YD_VSET)) THEN
     IF (SIZE(YLFL) /= SIZE(YD_VSET)) CALL ABORT_TRANS("LG FAILURE: SIZE(YLFL) /= SIZE(YD_VSET)")
+  ENDIF
+
+  ! Every field must have a V-set when there is more than one V-set
+  IF (NPRTRV > 1) THEN
+    DO JFLD = 1, SIZE(YLFL)
+      LL_HAS_VSET = .FALSE.
+      IF (PRESENT(YD_VSET)) LL_HAS_VSET = ASSOCIATED(YD_VSET(JFLD)%PTR)
+      IF (.NOT. LL_HAS_VSET) THEN
+        CALL TO_STR(JFLD, CLFLD)
+        CALL TO_STR(NPRTRV, CLNPRTRV)
+        CALL ABORT_TRANS("LG FAILURE: NPRTRV = " // TRIM(CLNPRTRV) // " > 1 but no IVSET was &
+          &provided for field " // TRIM(CLFLD) // ". Specify the vertical spectral distribution!")
+      ENDIF
+    ENDDO
   ENDIF
 
   IOFF = 0
