@@ -5,6 +5,7 @@ maintainers:
 
 lead_developers:
   - samhatfield
+  - wdeconinck
 
 checks:
   ensure-assignee: {}
