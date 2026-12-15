@@ -1298,6 +1298,7 @@ subroutine print_help(unit)
   write(nout, "(a)") "    --uvders            Compute uv East-West derivatives (default off). Only&
     & when also --vordiv is given"
   write(nout, "(a)") "    --flt               Run with fast Legendre transforms (default off)"
+  write(nout, "(a)") "    --fft FFT           Choose FFT implementation (fftw, fft992, auto; default = auto)"
   write(nout, "(a)") "    --nproma NPROMA     Run with NPROMA (default no blocking: NPROMA=ngptot)"
   write(nout, "(a)") "    --npromatr NPROMATR Perform transforms in blocks of size NPROMATR rather&
     & than all at once"
@@ -1449,7 +1450,16 @@ subroutine get_command_line_arguments(nsmax, cgrid, iters, iters_warmup, nfld, n
       case('--scders'); lscders = .true.
       case('--uvders'); luvder = .true.
       case('--flt'); luseflt = .true.
-      case('--fft992'); lusefftw = .false.
+      case('--fft')
+        carg = get_str_value('--fft', iarg)
+        select case(trim(carg))
+          case('fftw', 'auto')
+            lusefftw = .true.
+          case('fft992')
+            lusefftw = .false.
+          case default
+            call parsing_failed("Invalid argument for --fft: " // trim(carg))
+        end select
       case('--mem-tr'); nopt_mem_tr = get_int_value('--mem-tr', iarg)
       case('--nproma'); nproma = get_int_value('--nproma', iarg)
       case('--npromatr'); npromatr = get_int_value('--npromatr', iarg)

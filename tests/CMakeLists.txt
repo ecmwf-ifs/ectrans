@@ -360,7 +360,7 @@ foreach( benchmark ${benchmarks} )
   # Add test for FFT992 FFT backend, if enabled
   if( benchmark MATCHES "cpu" AND HAVE_FFT992 )
     ecbuild_add_test( TARGET ${benchmark}-fft992
-      COMMAND ${benchmark} ARGS ${base_args} --nfld 10 --fft992
+      COMMAND ${benchmark} ARGS ${base_args} --nfld 10 --fft fft992
       MPI 0
       OMP 1
     )
