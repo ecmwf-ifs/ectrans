@@ -27,6 +27,7 @@ use yomgstats, only: jpmaxstat, gstats_lstats => lstats
 use yomhook, only : dr_hook_init
 use ectrans_memory, only : allocator, update_device
 use ec_checksum_mod, only : fletcher16_hex
+use ieee_arithmetic, only : ieee_is_nan
 
 #if USE_FIELD_API
 USE ectrans_field_api_helper, only : wrapped_fields, fields_lists, &
@@ -43,6 +44,7 @@ integer(kind=jpim), parameter :: min_octa_points = 20
 integer(kind=jpim) :: istack, getstackusage
 real(kind=jprd) :: zmaxerr(5)
 real(kind=jprd) :: zmaxerrg
+logical :: lnan
 
 ! Output unit numbers
 integer(kind=jpim), parameter :: nerr     = 0 ! Unit number for STDERR
@@ -1011,11 +1013,25 @@ if (lprint_norms .or. ncheck > 0) then
   if (ncheck > 0) then
     ierr = 0
     if (myproc == 1) then
+      ! Check for NaNs in any of the spectral norms (maxval may silently skip NaNs, so check
+      ! the norm arrays directly)
+      lnan = any(ieee_is_nan(znormvor)) .or. any(ieee_is_nan(znormvor1)) .or. &
+           & any(ieee_is_nan(znormdiv)) .or. any(ieee_is_nan(znormdiv1))
+      if (icall_mode == 1) then
+        lnan = lnan .or. any(ieee_is_nan(znormscalar)) .or. any(ieee_is_nan(znormscalar1))
+      else
+        lnan = lnan .or. any(ieee_is_nan(znormsc2)) .or. any(ieee_is_nan(znormsc21))
+        if (nfld > 0) then
+          lnan = lnan .or. any(ieee_is_nan(znormsc3a)) .or. any(ieee_is_nan(znormsc3a1))
+        endif
+      endif
+
       ! If the maximum spectral norm error across all fields is greater than 100 times the machine
-      ! epsilon, fail the test
-      if (abs(zmaxerrg) > real(ncheck, jprb) * epsilon(1.0_jprb)) then
+      ! epsilon, or any norm is NaN, fail the test
+      if (zmaxerrg > real(ncheck, jprb) * epsilon(1.0_jprb) .or. lnan) then
         write(nout, '(a)') '*******************************'
         write(nout, '(a)') 'Correctness test failed'
+        if (lnan) write(nout, '(a)') 'NaN detected in spectral norms'
         write(nout, '(a,1e9.2)') 'Maximum spectral norm error = ', zmaxerrg
         write(nout, '(a,1e9.2)') 'Error tolerance = ', real(ncheck, jprb) * epsilon(1.0_jprb)
         write(nout, '(a)') '*******************************'
