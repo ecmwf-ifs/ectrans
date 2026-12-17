@@ -42,7 +42,7 @@ implicit none
 integer(kind=jpim), parameter :: min_octa_points = 20
 
 integer(kind=jpim) :: istack, getstackusage
-real(kind=jprd) :: zmaxerr(5)
+real(kind=jprd) :: zmaxerr(4)
 real(kind=jprd) :: zmaxerrg
 logical :: lnan
 
