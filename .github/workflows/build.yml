@@ -169,7 +169,8 @@ jobs:
           intel-oneapi-compiler-dpcpp-cpp-and-cpp-classic-$version
         source /opt/intel/oneapi/setvars.sh
         printenv >> $GITHUB_ENV
-        echo "CACHE_SUFFIX=$CC-$($CC -dumpversion)" >> $GITHUB_ENV
+        # CC is not set yet (see Environment step), so use the matrix compiler directly
+        echo "CACHE_SUFFIX=${CACHE_SUFFIX}-${{ matrix.compiler_cc }}-$(${{ matrix.compiler_cc }} -dumpversion)" >> $GITHUB_ENV
 
     - name: Install Intel modern compiler
       if: contains( matrix.compiler, 'intel-modern' )
@@ -179,7 +180,11 @@ jobs:
         source /opt/intel/oneapi/setvars.sh
         printenv >> $GITHUB_ENV
         [ -z ${I_MPI_ROOT+x} ] || echo "MPI_HOME=${I_MPI_ROOT}" >> $GITHUB_ENV
-        echo "CACHE_SUFFIX=$CC-$($CC -dumpversion)" >> $GITHUB_ENV
+        # CC is not set yet (see Environment step), so use the matrix compiler directly.
+        # Include the Intel MPI version too, since it can be updated independently of the compiler
+        # and cached dependencies (e.g. fiat) record its versioned include path.
+        mpi_version=$(basename "$(readlink -f "${I_MPI_ROOT}")")
+        echo "CACHE_SUFFIX=${CACHE_SUFFIX}-${{ matrix.compiler_cc }}-$(${{ matrix.compiler_cc }} -dumpversion)-impi_${mpi_version}" >> $GITHUB_ENV
 
     - name: Environment
       run:  |
