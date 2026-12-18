@@ -22,7 +22,7 @@ MODULE TRGTOL_VIEW_MOD
   END TYPE
 CONTAINS
   FUNCTION PREPARE_TRGTOL(ALLOCATOR,KF_GP,KF_FS) RESULT(HTRGTOL)
-    USE PARKIND_ECTRANS,        ONLY: JPIM, JPRB, JPRBT, JPIB
+    USE PARKIND_ECTRANS,        ONLY: JPIM, JPRBT, JPIB
     USE TPM_DISTR,              ONLY: D
     USE BUFFERED_ALLOCATOR_MOD, ONLY: BUFFERED_ALLOCATOR, RESERVE
     USE ISO_C_BINDING,          ONLY: C_SIZEOF
@@ -105,7 +105,7 @@ CONTAINS
     !         09-01-02  G.Mozdzynski: use non-blocking recv and send
     !     ------------------------------------------------------------------
 
-    USE PARKIND_ECTRANS,                      ONLY: JPIM, JPRB, JPRBT, JPIB
+    USE PARKIND_ECTRANS,                      ONLY: JPIM, JPRBT, JPIB
     USE YOMHOOK,                              ONLY: LHOOK, DR_HOOK, JPHOOK
     USE MPL_MODULE,                           ONLY: MPL_WAIT, MPL_BARRIER, MPL_ABORT, MPL_RECV, &
       &                                             MPL_SEND
@@ -124,12 +124,6 @@ CONTAINS
     USE TPM_TRANS,                            ONLY: NPROMA
     USE ISO_C_BINDING,                        ONLY: C_SIZEOF
     USE BUFFERED_ALLOCATOR_MOD,               ONLY: BUFFERED_ALLOCATOR, ASSIGN_PTR, GET_ALLOCATION
-    USE OPENACC_EXT,                          ONLY: EXT_ACC_ARR_DESC, EXT_ACC_PASS, &
-      &                                             EXT_ACC_CREATE, EXT_ACC_DELETE
-#ifdef ACCGPU
-    USE OPENACC,                              ONLY: ACC_HANDLE_KIND
-#endif
-    USE ABORT_TRANS_MOD,                      ONLY: ABORT_TRANS
     USE ECTRANS_FIELD_VIEW_INTERNAL_UTIL_MOD, ONLY: GRID_VIEW
 
     IMPLICIT NONE
@@ -158,12 +152,11 @@ CONTAINS
 
     INTEGER(KIND=JPIM) :: IFIRSTLAT, IGL, IGLL,&
                  &ILASTLAT, ILEN, JROC, ISETA, &
-                 &ISETB, IRECV, &
+                 &ISETB, &
                  &ISETV, ISEND, JBLK, JFLD, &
                  &JGL, JI, JK, JL, ISETW,  IFLD, &
                  &IRECV_COUNTS, IPROC,IFLDS, &
-                 &ISEND_COUNTS,INS,INR,IR, PBOUND, IERROR, ILOCAL_LAT
-    INTEGER(KIND=JPIM) :: KF, KI, J3
+                 &ISEND_COUNTS,INS,INR,IR, IERROR, ILOCAL_LAT
     INTEGER(KIND=JPIB) :: IPOS
 
     INTEGER(KIND=JPIM) :: ILAT_STRIP

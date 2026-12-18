@@ -48,7 +48,7 @@ MODULE UPDSPB_VIEW_MOD
   !        L. Isaksen : 95-06-06 Reordering of spectral arrays
   !     ------------------------------------------------------------------
 
-  USE PARKIND_ECTRANS,                      ONLY: JPIM, JPRB, JPRBT
+  USE PARKIND_ECTRANS,                      ONLY: JPIM, JPRBT
   USE TPM_DIM,                              ONLY: R
   USE TPM_DISTR,                            ONLY: D
   USE ECTRANS_FIELD_VIEW_INTERNAL_UTIL_MOD, ONLY: SPEC_VIEW
@@ -60,7 +60,7 @@ MODULE UPDSPB_VIEW_MOD
 
   !     LOCAL INTEGER SCALARS
   INTEGER(KIND=JPIM) :: KM,KMLOC
-  INTEGER(KIND=JPIM) :: INM, IR, JFLD, JN, IASM0
+  INTEGER(KIND=JPIM) :: INM, JFLD, JN, IASM0
   INTEGER(KIND=JPIM) :: IFIELD
 
   !     ------------------------------------------------------------------

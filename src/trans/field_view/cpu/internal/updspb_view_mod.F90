@@ -66,7 +66,7 @@ REAL(KIND=JPRB),    INTENT(IN) :: POA(:,:)
 TYPE(SPEC_VIEW),    INTENT(IN) :: YDSPEC(:)
 
 !     LOCAL INTEGER SCALARS
-INTEGER(KIND=JPIM) :: IR, INM, JFLD, JN, ISMAX, ITMAX, IASM0,IFLD
+INTEGER(KIND=JPIM) :: IR, INM, JFLD, JN, ISMAX, ITMAX, IASM0
 REAL(KIND=JPRB) :: INM1
 REAL(KIND=JPRB), POINTER :: ZZ(:)
 !     ------------------------------------------------------------------

@@ -94,7 +94,7 @@ TYPE(GRID_VIEW),    INTENT(IN) :: YDGVSCALAR(:)
 
 ! Local variables
 
-INTEGER(KIND=JPIM) :: IF_FS, IF_GP, IF_UV, J
+INTEGER(KIND=JPIM) :: IF_FS, IF_GP, J
 TYPE(GRID_VIEW),ALLOCATABLE :: YLGP(:)
 !     ------------------------------------------------------------------
 

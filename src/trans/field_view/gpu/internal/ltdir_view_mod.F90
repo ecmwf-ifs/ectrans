@@ -68,14 +68,11 @@ CONTAINS
     USE YOMHOOK,                              ONLY: LHOOK, DR_HOOK, JPHOOK
     USE TPM_DIM,                              ONLY: R
     USE TPM_DISTR,                            ONLY: D
-    USE TPM_GEOMETRY,                         ONLY: G
     USE LEDIR_MOD,                            ONLY: LEDIR_STRIDES, LEDIR
     USE UVTVD_MOD,                            ONLY: UVTVD
     USE UPDSP_VIEW_MOD,                       ONLY: UPDSP_VIEW
-    USE UPDSPB_MOD,                           ONLY: UPDSPB
     USE MPL_MODULE,                           ONLY: MPL_BARRIER,MPL_ALL_MS_COMM
     USE TPM_GEN,                              ONLY: LSYNC_TRANS
-    USE TPM_TRANS,                            ONLY: NF_SC2, NF_SC3A, NF_SC3B
     USE TPM_STATS,                            ONLY: GSTATS => GSTATS_NVTX
     USE BUFFERED_ALLOCATOR_MOD,               ONLY: BUFFERED_ALLOCATOR, ASSIGN_PTR, GET_ALLOCATION
     USE ISO_C_BINDING,                        ONLY: C_F_POINTER, C_LOC, C_SIZEOF
@@ -152,8 +149,6 @@ CONTAINS
 
     !     LOCAL INTEGER SCALARS
     INTEGER(KIND=JPIM) :: IFIRST
-    INTEGER(KIND=JPIM)  :: KM
-    INTEGER(KIND=JPIM)  :: KMLOC
 
     REAL(KIND=JPHOOK) :: ZHOOK_HANDLE
     REAL(KIND=JPRB), POINTER :: POA1_L(:), POA1(:,:,:)
@@ -166,7 +161,6 @@ CONTAINS
     INTEGER(KIND=JPIM)  :: IOUT_STRIDES0
     INTEGER(KIND=JPIB)  :: IOUT_SIZE
     INTEGER(KIND=JPIM)  :: IOUT0_STRIDES0, IOUT0_SIZE
-    INTEGER(KIND=JPIM) :: IUS, IUE, IVS, IVE, IVORS, IVORE, IDIVS, IDIVE
 
 
     !     ------------------------------------------------------------------

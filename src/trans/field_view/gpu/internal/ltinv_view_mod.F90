@@ -109,16 +109,13 @@ CONTAINS
     USE PARKIND_ECTRANS,                      ONLY: JPIM, JPRB, JPRBT, JPRD, JPIB
     USE YOMHOOK,                              ONLY: LHOOK, DR_HOOK, JPHOOK
     USE TPM_DIM,                              ONLY: R
-    USE TPM_TRANS,                            ONLY: LDIVGP, LVORGP, NF_SC2, NF_SC3A, NF_SC3B, &
-      &                                             LSCDERS
-    USE TPM_GEOMETRY,                         ONLY: G
+    USE TPM_TRANS,                            ONLY: LDIVGP, LVORGP, LSCDERS
     USE BUFFERED_ALLOCATOR_MOD,               ONLY: BUFFERED_ALLOCATOR, ASSIGN_PTR, GET_ALLOCATION
     USE TPM_DISTR,                            ONLY: D
     USE PRFI1B_VIEW_MOD,                      ONLY: PRFI1B_VIEW
     USE VDTUV_MOD,                            ONLY: VDTUV
     USE SPNSDE_MOD,                           ONLY: SPNSDE
     USE LEINV_MOD,                            ONLY: LEINV_STRIDES, LEINV
-    USE ABORT_TRANS_MOD,                      ONLY: ABORT_TRANS
     USE TPM_FIELDS_GPU,                       ONLY: FG
     USE MPL_MODULE,                           ONLY: MPL_BARRIER,MPL_ALL_MS_COMM
     USE TPM_GEN,                              ONLY: LSYNC_TRANS
@@ -187,7 +184,7 @@ CONTAINS
     REAL(KIND=JPRD),          INTENT(OUT), POINTER :: ZOUTS0(:)
     REAL(KIND=JPRD),          INTENT(OUT), POINTER :: ZOUTA0(:)
 
-    INTEGER(KIND=JPIM) :: IFIRST, J3
+    INTEGER(KIND=JPIM) :: IFIRST
 
     REAL(KIND=JPRB), POINTER :: PIA_L(:), PIA(:,:,:)
     REAL(KIND=JPRB), POINTER :: PU(:,:,:), PV(:,:,:), PVOR(:,:,:), PDIV(:,:,:)

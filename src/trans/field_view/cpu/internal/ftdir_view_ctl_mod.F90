@@ -75,7 +75,7 @@ REAL(KIND=JPRB),POINTER, CONTIGUOUS :: ZGTF(:,:)
 
 INTEGER(KIND=JPIM) :: JGL,IBLEN
 INTEGER(KIND=JPIM) :: IVSET(KF_GP)
-INTEGER(KIND=JPIM) :: I, KI
+INTEGER(KIND=JPIM) :: I
 
 !     ------------------------------------------------------------------
 

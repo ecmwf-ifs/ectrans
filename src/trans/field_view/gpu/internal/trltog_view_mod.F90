@@ -105,31 +105,25 @@ CONTAINS
     !         09-01-02  G.Mozdzynski: use non-blocking recv and send
     !     ------------------------------------------------------------------
 
-    USE PARKIND_ECTRANS,                      ONLY: JPIM, JPRB, JPRBT, JPIB
+    USE PARKIND_ECTRANS,                      ONLY: JPIM, JPRBT, JPIB
     USE YOMHOOK,                              ONLY: LHOOK, DR_HOOK, JPHOOK
     USE MPL_MODULE,                           ONLY: MPL_WAIT, MPL_BARRIER, MPL_ABORT, MPL_RECV, &
       &                                             MPL_SEND
-    USE TPM_GEN,                              ONLY: LSYNC_TRANS, NERR, LMPOFF
+    USE TPM_GEN,                              ONLY: LSYNC_TRANS, LMPOFF
     USE EQ_REGIONS_MOD,                       ONLY: MY_REGION_EW, MY_REGION_NS
     USE TPM_DISTR,                            ONLY: D,MYSETV, MYSETW, MTAGLG, NPRCIDS, MYPROC, &
       &                                             NPROC, NPRTRW, NPRTRV
     USE PE2SET_MOD,                           ONLY: PE2SET
     USE MPL_DATA_MODULE,                      ONLY: MPL_COMM_OML, JP_NON_BLOCKING_STANDARD
     USE OML_MOD,                              ONLY: OML_MY_THREAD
-    USE ABORT_TRANS_MOD,                      ONLY: ABORT_TRANS
 #ifdef USE_RAW_MPI
     USE MPI_F08,                              ONLY: MPI_COMM, MPI_REQUEST, MPI_REAL4, MPI_REAL8
     ! Missing: MPI_ISEND, MPI_IRECV on purpose due to cray-mpi bug (see https://github.com/ecmwf-ifs/ectrans/pull/157)
 #endif
     USE TPM_STATS,                            ONLY: GSTATS => GSTATS_NVTX
-    USE TPM_TRANS,                            ONLY: LDIVGP, LSCDERS, LUVDER, LVORGP, NPROMA
+    USE TPM_TRANS,                            ONLY: NPROMA
     USE BUFFERED_ALLOCATOR_MOD,               ONLY: BUFFERED_ALLOCATOR, ASSIGN_PTR, GET_ALLOCATION
     USE ISO_C_BINDING,                        ONLY: C_SIZEOF
-    USE OPENACC_EXT,                          ONLY: EXT_ACC_ARR_DESC, EXT_ACC_PASS, &
-      &                                             EXT_ACC_CREATE, EXT_ACC_DELETE
-#ifdef ACCGPU
-    USE OPENACC,                              ONLY: ACC_HANDLE_KIND
-#endif
     USE ECTRANS_FIELD_VIEW_INTERNAL_UTIL_MOD, ONLY: GRID_VIEW
 
     IMPLICIT NONE
@@ -155,15 +149,12 @@ CONTAINS
     INTEGER(KIND=JPIM) :: IRECV_TO_PROC(NPROC)
     INTEGER(KIND=JPIM) :: ISEND_TO_PROC(NPROC)
 
-    INTEGER(KIND=JPIM) :: JFLD, J, JI, JGL, JK, JL, IFLDS, JROC, INR, INS
+    INTEGER(KIND=JPIM) :: JFLD, JI, JGL, JK, JL, IFLDS, JROC, INR, INS
     INTEGER(KIND=JPIM) :: IFIRSTLAT, ILASTLAT, IFLD, IGL, IGLL,&
                  &ISETA, ISETB, ISETV, ISEND, IRECV, ISETW, IPROC, &
-                 &IR, ILOCAL_LAT, ISEND_COUNTS, IRECV_COUNTS, IERROR, II, ILEN, &
+                 &IR, ILOCAL_LAT, ISEND_COUNTS, IRECV_COUNTS, IERROR, ILEN, &
                  &JBLK, ILAT_STRIP
     INTEGER(KIND=JPIB) :: IPOS
-
-    ! Contains FIELD, PARS, LEVS
-    INTEGER(KIND=JPIM) :: IUVPAR,IGP2PAR,IGP3ALEV,IGP3APAR,IGP3BLEV,IGP3BPAR
 
     INTEGER(KIND=JPIB) :: IIN_TO_SEND_BUFR(D%NLENGTF,2)
     INTEGER(KIND=JPIM) :: IIN_TO_SEND_BUFR_OFFSET(NPROC), IIN_TO_SEND_BUFR_V
@@ -172,8 +163,6 @@ CONTAINS
     INTEGER(KIND=JPIM) :: IRECV_WSET_OFFSET(NPRTRW+1), IRECV_WSET_OFFSET_V
     INTEGER(KIND=JPIB), ALLOCATABLE :: ICOMBUFS_OFFSET(:),ICOMBUFR_OFFSET(:), IFLDA(:,:)
     INTEGER(KIND=JPIB) :: ICOMBUFS_OFFSET_V, ICOMBUFR_OFFSET_V
-
-    INTEGER(KIND=JPIM) :: J3
 
     REAL(KIND=JPHOOK) :: ZHOOK_HANDLE
 

@@ -16,7 +16,6 @@ MODULE PRFI1B_VIEW_MOD
   USE PARKIND1,                             ONLY: JPIM, JPRB
   USE TPM_DIM,                              ONLY: R
   USE TPM_DISTR,                            ONLY: D
-  USE ABORT_TRANS_MOD,                      ONLY: ABORT_TRANS
   USE ECTRANS_FIELD_VIEW_INTERNAL_UTIL_MOD, ONLY: SPEC_VIEW
 
   !**** *PRFI1* - Prepare spectral fields for inverse Legendre transform
@@ -69,7 +68,7 @@ MODULE PRFI1B_VIEW_MOD
   INTEGER(KIND=JPIM) :: KM,KMLOC
 
   !     LOCAL INTEGER SCALARS
-  INTEGER(KIND=JPIM) :: INM, IR, JN, JFLD, IASM0, IFIELDS
+  INTEGER(KIND=JPIM) :: INM, JN, JFLD, IASM0, IFIELDS
 
   !     ------------------------------------------------------------------
 

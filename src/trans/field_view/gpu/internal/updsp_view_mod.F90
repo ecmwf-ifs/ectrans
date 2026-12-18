@@ -58,8 +58,7 @@ SUBROUTINE UPDSP_VIEW(KF_UV,KF_SCALARS,POA1, YDSPVSCALAR)
 !        MPP Group: 95-10-01 Support for Distributed Memory version
 !     ------------------------------------------------------------------
 
-USE PARKIND_ECTRANS,                      ONLY: JPIM ,JPRB, JPRBT
-USE TPM_DISTR,                            ONLY: D
+USE PARKIND_ECTRANS,                      ONLY: JPIM, JPRBT
 USE UPDSPB_VIEW_MOD,                      ONLY: UPDSPB_VIEW
 USE ECTRANS_FIELD_VIEW_INTERNAL_UTIL_MOD, ONLY: SPEC_VIEW
 
@@ -71,7 +70,7 @@ REAL(KIND=JPRBT),   INTENT(IN) :: POA1(:,:,:)
 TYPE(SPEC_VIEW),    INTENT(IN) :: YDSPVSCALAR(:)
 
 !     LOCAL INTEGER SCALARS
-INTEGER(KIND=JPIM) :: IST ,IEND,IDIM1,IDIM3,J3
+INTEGER(KIND=JPIM) :: IST, IEND
 
 !     ------------------------------------------------------------------
 

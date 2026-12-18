@@ -67,7 +67,7 @@ REAL(KIND=JPRB),    INTENT(OUT) :: PIA(:,:)
 TYPE(SPEC_VIEW),    INTENT(IN)  :: YDSP(:)
 
 !     LOCAL INTEGER SCALARS
-INTEGER(KIND=JPIM) :: II, INM, IR, J, JFLD, ILCM, IOFF,IFLD,IFIELDS
+INTEGER(KIND=JPIM) :: II, INM, IR, J, JFLD, ILCM, IOFF,IFIELDS
 REAL(KIND=JPRB), POINTER :: ZZ(:)
 
 !     ------------------------------------------------------------------
