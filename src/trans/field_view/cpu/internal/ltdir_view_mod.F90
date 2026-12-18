@@ -1,0 +1,144 @@
+! (C) Copyright 2026- ECMWF.
+! (C) Copyright 2026- Meteo-France.
+!
+! This software is licensed under the terms of the Apache Licence Version 2.0
+! which can be obtained at http://www.apache.org/licenses/LICENSE-2.0.
+! In applying this licence, ECMWF does not waive the privileges and immunities
+! granted to it by virtue of its status as an intergovernmental organisation
+! nor does it submit to any jurisdiction.
+!
+
+MODULE LTDIR_VIEW_MOD
+CONTAINS
+SUBROUTINE LTDIR_VIEW(KM, KMLOC, KF_UV, KF_FS_CMPLX, YDSPVVOR, YDSPVDIV, YDSPVSCALAR)
+
+USE PARKIND1,                             ONLY: JPIM, JPRB
+USE YOMHOOK,                              ONLY: LHOOK, DR_HOOK, JPHOOK
+USE TPM_DIM,                              ONLY: R
+USE TPM_FIELDS,                           ONLY: F
+USE TPM_TRANS,                            ONLY: LATLON
+USE TPM_FLT,                              ONLY: S
+USE TPM_GEOMETRY,                         ONLY: G
+USE PREPSNM_MOD,                          ONLY: PREPSNM
+USE PRFI2_MOD,                            ONLY: PRFI2
+USE LDFOU2_MOD,                           ONLY: LDFOU2
+USE LEDIR_MOD,                            ONLY: LEDIR
+USE UVTVD_MOD,                            ONLY: UVTVD
+USE UPDSP_VIEW_MOD,                       ONLY: UPDSP_VIEW
+USE CDMAP_MOD,                            ONLY: CDMAP
+USE ECTRANS_FIELD_VIEW_INTERNAL_UTIL_MOD, ONLY: SPEC_VIEW
+
+!**** *LTDIR_VIEW* - Direct Legendre transform for one zonal wavenumber
+
+!     Purpose.
+!     --------
+!        Transform from Fourier space to spectral space for zonal wavenumber KM, compute vorticity
+!        and divergence from u and v, and update the spectral views (UPDSP_VIEW).
+
+!     Explicit arguments :
+!     --------------------
+!        KM             - zonal wavenumber
+!        KMLOC          - local zonal wavenumber
+!        KF_UV          - local number of u-v fields
+!        KF_FS_CMPLX    - number of real Fourier fields (2 * number of fields in Fourier space)
+!        YDSPVVOR(:)    - views of local spectral vorticity fields (output)
+!        YDSPVDIV(:)    - views of local spectral divergence fields (output)
+!        YDSPVSCALAR(:) - views of local spectral scalar fields (output)
+
+!     ------------------------------------------------------------------
+
+IMPLICIT NONE
+
+INTEGER(KIND=JPIM), INTENT(IN) :: KM
+INTEGER(KIND=JPIM), INTENT(IN) :: KMLOC
+INTEGER(KIND=JPIM), INTENT(IN) :: KF_UV
+INTEGER(KIND=JPIM), INTENT(IN) :: KF_FS_CMPLX
+TYPE(SPEC_VIEW),    INTENT(IN) :: YDSPVVOR(:)
+TYPE(SPEC_VIEW),    INTENT(IN) :: YDSPVDIV(:)
+TYPE(SPEC_VIEW),    INTENT(IN) :: YDSPVSCALAR(:)
+
+!     LOCAL INTEGER SCALARS
+INTEGER(KIND=JPIM) :: IIFC, IDGLU
+INTEGER(KIND=JPIM) :: IUS, IUE, IVS, IVE, IVORS, IVORE, IDIVS, IDIVE
+INTEGER(KIND=JPIM) :: ISL, ISLO
+
+!     LOCAL REALS
+REAL(KIND=JPRB) :: ZEPSNM(0:R%NTMAX+2)
+REAL(KIND=JPRB) :: ZOA1(R%NLED4,KF_FS_CMPLX),         ZOA2(R%NLED4,MAX(4*KF_UV,1))
+REAL(KIND=JPRB), ALLOCATABLE :: ZAIA(:,:), ZSIA(:,:)
+
+REAL(KIND=JPHOOK) :: ZHOOK_HANDLE
+
+!     ------------------------------------------------------------------
+IF (LHOOK) CALL DR_HOOK('LTDIR_VIEW_MOD',0,ZHOOK_HANDLE)
+!     ------------------------------------------------------------------
+
+!*       4.    DIRECT LEGENDRE TRANSFORM.
+!              --------------------------
+
+! Zeroth mode is all real
+IIFC = MERGE(KF_FS_CMPLX / 2, KF_FS_CMPLX, KM == 0)
+
+IDGLU = MIN(R%NDGNH,G%NDGLU(KM))
+ISL = MAX(R%NDGNH-G%NDGLU(KM)+1,1)
+
+ALLOCATE(ZSIA(IDGLU,IIFC))
+ALLOCATE(ZAIA(IDGLU,IIFC))
+
+IF( LATLON.AND.S%LDLL ) THEN
+
+  IF( (S%LSHIFTLL .AND. KM < 2*IDGLU) .OR.&
+   & (.NOT.S%LSHIFTLL .AND. KM < 2*(IDGLU-1)) ) THEN
+
+    CALL PREPSNM(KM,KMLOC,ZEPSNM)
+    ISLO = S%FA(KMLOC)%ISLD
+    ! map from external to internal (gg) roots and split into anti-symmetric / symmetric
+    CALL CDMAP(KM, KMLOC, ISL, ISLO, ZEPSNM(R%NTMAX+1), 1_JPIM, R%NDGNH, S%NDGNHD, IIFC, &
+      &        ZAIA, ZSIA)
+
+  ENDIF
+
+ELSE
+
+  CALL PRFI2(KM, KMLOC, KF_FS_CMPLX, ZAIA, ZSIA)
+
+ENDIF
+
+CALL LDFOU2(KM, MERGE(2 * KF_UV, 4 * KF_UV, KM == 0), ZAIA, ZSIA)
+
+CALL LEDIR(KM, KMLOC, KF_FS_CMPLX, IIFC, ISL, IDGLU, ZAIA, ZSIA, ZOA1, F%RW(1:R%NDGNH))
+
+DEALLOCATE(ZAIA)
+DEALLOCATE(ZSIA)
+
+!     ------------------------------------------------------------------
+
+!*       5.    COMPUTE VORTICITY AND DIVERGENCE.
+!              ---------------------------------
+
+IF( KF_UV > 0 ) THEN
+  CALL PREPSNM(KM,KMLOC,ZEPSNM)
+  IUS = 1
+  IUE = 2*KF_UV
+  IVS = 2*KF_UV+1
+  IVE = 4*KF_UV
+  IVORS = 1
+  IVORE = 2*KF_UV
+  IDIVS = 2*KF_UV+1
+  IDIVE = 4*KF_UV
+  CALL UVTVD(KM,KF_UV,ZEPSNM,ZOA1(:,IUS:IUE),ZOA1(:,IVS:IVE),&
+   & ZOA2(:,IVORS:IVORE),ZOA2(:,IDIVS:IDIVE))
+ENDIF
+
+!     ------------------------------------------------------------------
+
+!*       6.    UPDATE SPECTRAL ARRAYS.
+!              -----------------------
+
+CALL UPDSP_VIEW(KM,ZOA1,ZOA2,YDSPVVOR, YDSPVDIV, YDSPVSCALAR)
+
+!     ------------------------------------------------------------------
+IF (LHOOK) CALL DR_HOOK('LTDIR_VIEW_MOD',1,ZHOOK_HANDLE)
+
+END SUBROUTINE LTDIR_VIEW
+END MODULE LTDIR_VIEW_MOD
