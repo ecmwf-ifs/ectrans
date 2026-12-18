@@ -1,7 +1,7 @@
 ! (C) Copyright 2026- ECMWF.
 ! (C) Copyright 2026- Meteo-France.
 ! (C) Copyright 2022- NVIDIA.
-! 
+!
 ! This software is licensed under the terms of the Apache Licence Version 2.0
 ! which can be obtained at http://www.apache.org/licenses/LICENSE-2.0.
 ! In applying this licence, ECMWF does not waive the privileges and immunities
@@ -70,10 +70,8 @@ INTEGER(KIND=JPIM), INTENT(IN) :: KF_SCALARS
 REAL(KIND=JPRBT),   INTENT(IN) :: POA1(:,:,:)
 TYPE(SPEC_VIEW),    INTENT(IN) :: YDSPVSCALAR(:)
 
-
 !     LOCAL INTEGER SCALARS
 INTEGER(KIND=JPIM) :: IST ,IEND,IDIM1,IDIM3,J3
-
 
 !     ------------------------------------------------------------------
 

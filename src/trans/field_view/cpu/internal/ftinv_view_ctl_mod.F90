@@ -159,16 +159,14 @@ DO JGL = 1, D%NDGL_FS
   IGL = JGL
   CALL FOURIER_IN(ZGTF,KF_OUT_LT,IGL)
 
-!    2.  Fourier space computations
-
+  !    2.  Fourier space computations
   IF (SIZE (YDGVU) > 0 .OR. SIZE (YDGVSCALAR_NS) > 0 .OR. (LATLON.AND.S%LDLL) ) THEN
     CALL FSC_VIEW(IGL,&
                  & YLSPUV,YLSPVSCALAR,&
                  & YLSPUV_EW,YLSPVSCALAR_NS,YLSPVSCALAR_EW)
   ENDIF
 
-!    3.  Fourier transform
-
+  !    3.  Fourier transform
   IF (KF_FS > 0) THEN
     CALL FTINV(ZGTF,KF_FS,IGL) ! Watch out failures here (Cray CCE 8.6.2 ? Intel 18.0.1 ?)
   ENDIF

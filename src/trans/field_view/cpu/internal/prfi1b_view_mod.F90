@@ -79,7 +79,6 @@ ILCM = R%NSMAX+1-KM
 IOFF = D%NASM0(KM)
 IFIELDS = SIZE(YDSP)
 
-
 DO JFLD=1,IFIELDS
   ZZ=>YDSP(JFLD)%P
   IR = 2*(JFLD-1)+1
@@ -88,15 +87,14 @@ DO JFLD=1,IFIELDS
     INM = IOFF+(ILCM-J)*2
     PIA(J+2,IR) = ZZ(INM)
     PIA(J+2,II) = ZZ(INM+1)
-    ENDDO
   ENDDO
+ENDDO
 
 DO JFLD=1,2*IFIELDS
   PIA(1,JFLD) = 0.0_JPRB
   PIA(2,JFLD) = 0.0_JPRB
   PIA(ILCM+3:,JFLD) = 0.0_JPRB
 ENDDO
-
 
 !     ------------------------------------------------------------------
 

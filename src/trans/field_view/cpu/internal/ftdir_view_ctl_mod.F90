@@ -83,9 +83,9 @@ IF (NSTACK_MEMORY_TR == 1) THEN
   ZGTF => ZGTF_STACK(:,:)
 ELSE
   ALLOCATE(ZGTF_HEAP(KF_FS,D%NLENGTF))
-! Now, force the OS to allocate this shared array right now, not when it starts
-! to be used which is an OPEN-MP loop, that would cause a threads
-! synchronization lock :
+  ! Now, force the OS to allocate this shared array right now, not when it starts
+  ! to be used which is an OPEN-MP loop, that would cause a threads
+  ! synchronization lock :
   IF (KF_FS > 0 .AND. D%NLENGTF > 0) THEN
     ZGTF_HEAP(1,1)=HUGE(1._JPRB)
   ENDIF

@@ -12,41 +12,33 @@
 MODULE UPDSPB_VIEW_MOD
   CONTAINS
   SUBROUTINE UPDSPB_VIEW(POA,YDSPEC)
-  
-  
+
   !**** *UPDSPB_VIEW* - Update spectral arrays after direct Legendre transform
-  
+
   !     Purpose.
   !     --------
   !        To update spectral arrays for a fixed zonal wave-number
   !         from values in POA.
-  
+
   !**   Interface.
   !     ----------
   !        CALL UPDSPB_VIEW(....)
-  
-  !        Explicit arguments :  
-  !        --------------------  
+  !        Explicit arguments :
+  !        --------------------
   !                              POA - work array
   !                              PSPEC - spectral array
-  
   !        Implicit arguments :  None
   !        --------------------
-  
   !     Method.
   !     -------
-  
   !     Externals.
   !     ----------
-  
   !     Reference.
   !     ----------
   !        ECMWF Research Department documentation of the IFS
-  
   !     Author.
   !     -------
   !        Mats Hamrud and Philippe Courtier  *ECMWF*
-  
   !     Modifications.
   !     --------------
   !        Original : 88-02-02

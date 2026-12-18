@@ -2,7 +2,7 @@
 ! (C) Copyright 2026- ECMWF.
 ! (C) Copyright 2026- Meteo-France.
 ! (C) Copyright 2022- NVIDIA.
-! 
+!
 ! This software is licensed under the terms of the Apache Licence Version 2.0
 ! which can be obtained at http://www.apache.org/licenses/LICENSE-2.0.
 ! In applying this licence, ECMWF does not waive the privileges and immunities
@@ -219,23 +219,22 @@ CONTAINS
     !*       5.    COMPUTE VORTICITY AND DIVERGENCE.
     !              ---------------------------------
 
-    IF( KF_UV > 0 ) THEN
-       ! U and V are in POA1
-       IFIRST = 0
-       PU => POA1(IFIRST+1:IFIRST+2*KF_UV,:,:)
-       IFIRST = IFIRST + 2*KF_UV
-       PV => POA1(IFIRST+1:IFIRST+2*KF_UV,:,:)
-       ! Compute VOR and DIV ino POA2
-       IFIRST = 0
-       PVOR => POA2(IFIRST+1:IFIRST+2*KF_UV,:,:)
-       IFIRST = IFIRST + 2*KF_UV
-       PDIV => POA2(IFIRST+1:IFIRST+2*KF_UV,:,:)
+    IF ( KF_UV > 0 ) THEN
+      ! U and V are in POA1
+      IFIRST = 0
+      PU => POA1(IFIRST+1:IFIRST+2*KF_UV,:,:)
+      IFIRST = IFIRST + 2*KF_UV
+      PV => POA1(IFIRST+1:IFIRST+2*KF_UV,:,:)
+      ! Compute VOR and DIV ino POA2
+      IFIRST = 0
+      PVOR => POA2(IFIRST+1:IFIRST+2*KF_UV,:,:)
+      IFIRST = IFIRST + 2*KF_UV
+      PDIV => POA2(IFIRST+1:IFIRST+2*KF_UV,:,:)
 
-       ! Compute vorticity and divergence
-       CALL UVTVD(KF_UV,PU,PV,PVOR,PDIV)
-       CALL UPDSPB_VIEW(PVOR,YDSPVVOR)
-       CALL UPDSPB_VIEW(PDIV,YDSPVDIV)
-
+      ! Compute vorticity and divergence
+      CALL UVTVD(KF_UV,PU,PV,PVOR,PDIV)
+      CALL UPDSPB_VIEW(PVOR,YDSPVVOR)
+      CALL UPDSPB_VIEW(PDIV,YDSPVDIV)
     ENDIF
     !     ------------------------------------------------------------------
 

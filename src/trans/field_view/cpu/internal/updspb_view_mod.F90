@@ -92,14 +92,14 @@ IASM0 = D%NASM0(KM)
 
 INM1 = 0.0_JPRB
 DO JFLD=1,SIZE(YDSPEC)
-   IR = 2*JFLD-1
-   ZZ=>YDSPEC(JFLD)%P
-   DO JN=ITMAX+2-ISMAX,ITMAX+2-KM
-     INM = IASM0+((ITMAX+2-JN)-KM)*2
-     ZZ(INM) = POA(JN,IR)
-     IF (KM /= 0) INM1 = POA(JN,IR+1)
-     ZZ(INM+1) = INM1
-   ENDDO
+  IR = 2*JFLD-1
+  ZZ=>YDSPEC(JFLD)%P
+  DO JN=ITMAX+2-ISMAX,ITMAX+2-KM
+    INM = IASM0+((ITMAX+2-JN)-KM)*2
+    ZZ(INM) = POA(JN,IR)
+    IF (KM /= 0) INM1 = POA(JN,IR+1)
+    ZZ(INM+1) = INM1
+  ENDDO
 ENDDO
 
 !     ------------------------------------------------------------------
