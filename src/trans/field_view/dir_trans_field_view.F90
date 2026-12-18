@@ -42,7 +42,8 @@ INTEGER(KIND=JPIM) :: NPROMA, NBLK
 
 ! Local variables
 
-! Lists of SPEC_VIEW and GRID_VIEW: intermediate representation of fields to facilitate copy to temporary arrays
+! Lists of SPEC_VIEW and GRID_VIEW: intermediate representation of fields to facilitate copy to
+! temporary arrays
 TYPE(SPEC_VIEW), ALLOCATABLE  :: YLSPVSCALAR(:)
 TYPE(SPEC_VIEW), ALLOCATABLE  :: YLSPVVOR(:), YLSPVDIV(:)
 
@@ -69,8 +70,10 @@ NBLK = GET_NBLK(YDGPU, YDGPV, YDGPSCALAR)
 ! Do we have vector fields?
 IF (SIZE(YDGPU) > 0) THEN
 
-  IF ((SIZE(YDGPU) /= SIZE(YDGPV)) .OR. (SIZE(YDGPU) /= SIZE(YDSPDIV)) .OR. (SIZE(YDGPU)/= SIZE(YDSPVOR))) THEN
-    CALL ABORT_TRANS("[DIR_TRANS_FIELD_VIEW] The vector arrays have inconsistent sizes: YDGPU, YDGPV, YDSPDIV, YDSPVOR")
+  IF ((SIZE(YDGPU) /= SIZE(YDGPV)) .OR. (SIZE(YDGPU) /= SIZE(YDSPDIV)) .OR. &
+    & (SIZE(YDGPU)/= SIZE(YDSPVOR))) THEN
+    CALL ABORT_TRANS("[DIR_TRANS_FIELD_VIEW] The vector arrays have inconsistent sizes: YDGPU, &
+      &YDGPV, YDSPDIV, YDSPVOR")
   ENDIF
 
   ! Convert list of spectral vector fields into a list of 2d SPEC_VIEW
@@ -107,8 +110,9 @@ ENDIF
 
 ! Do we have scalar fields?
 IF (SIZE(YDSPSCALAR) > 0 ) THEN
-  IF ((SIZE(YDSPSCALAR) /= SIZE(YDGPSCALAR))) CALL ABORT_TRANS("[DIR_TRANS_FIELD_VIEW] Inconsistent size &
-                                                               & for YDSPSCALAR and YDGPSCALAR")
+  IF ((SIZE(YDSPSCALAR) /= SIZE(YDGPSCALAR))) THEN
+    CALL ABORT_TRANS("[DIR_TRANS_FIELD_VIEW] Inconsistent size for YDSPSCALAR and YDGPSCALAR")
+  ENDIF
 
   ! Convert list of spectral scalar fields of any dimension into a list of 2d fields
   ALLOCATE(YLGVSCALAR(LG_COUNT(YDGPSCALAR)))
