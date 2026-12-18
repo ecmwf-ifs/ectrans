@@ -347,7 +347,7 @@ jobs:
         dependency_cmake_options: |
           ecmwf-ifs/fiat:      "-G Ninja -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} -DENABLE_TESTS=OFF -DENABLE_MPI=ON ${{ matrix.cmake_options }}"
           ecmwf-ifs/field_api: "-G Ninja -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} -DENABLE_TESTS=OFF -DENABLE_CUDA=OFF ${{ matrix.cmake_options }}"
-        cmake_options:         "-G Ninja -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} -DENABLE_ETRANS=ON -DENABLE_MKL=OFF -DENABLE_FIELD_API=ON -DENABLE_FIAT_DEVELOP=ON -DENABLE_REFERENCE_TESTS=ON -DENABLE_BITID_TESTS=ON -DECTRANS_TEST_REFERENCE_DIR=${{ steps.reference-key.outputs.reference_dir }} ${{ matrix.cmake_options }}"
+        cmake_options:         "-G Ninja -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} -DENABLE_FFT992=ON -DENABLE_ETRANS=ON -DENABLE_MKL=OFF -DENABLE_FIELD_API=ON -DENABLE_FIAT_DEVELOP=ON -DENABLE_REFERENCE_TESTS=ON -DENABLE_BITID_TESTS=ON -DECTRANS_TEST_REFERENCE_DIR=${{ steps.reference-key.outputs.reference_dir }} ${{ matrix.cmake_options }}"
         ctest_options: "${{ matrix.ctest_options }}"
 
     - name: Verify tools
