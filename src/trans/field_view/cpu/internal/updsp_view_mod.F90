@@ -16,48 +16,18 @@ SUBROUTINE UPDSP_VIEW(KM,POA1,POA2, YDSPVVOR, YDSPVDIV, YDSPVSCALAR)
 
 !     Purpose.
 !     --------
-!        To update the spectral arrays for a fixed zonal wave-number
-!        from values in POA1 and POA2.
+!        Update the spectral views for zonal wavenumber KM from the output of the direct Legendre
+!        transform: vorticity and divergence from POA2, scalars from POA1.
 
-!**   Interface.
-!     ----------
-!        CALL UPDSP_VIEW(...)
+!     Explicit arguments :
+!     --------------------
+!        KM             - zonal wavenumber
+!        POA1(:,:)      - spectral fields for zonal wavenumber KM (u, v, then scalars) (input)
+!        POA2(:,:)      - spectral vorticity and divergence for zonal wavenumber KM (input)
+!        YDSPVVOR(:)    - views of local spectral vorticity fields (output)
+!        YDSPVDIV(:)    - views of local spectral divergence fields (output)
+!        YDSPVSCALAR(:) - views of local spectral scalar fields (output)
 
-!        Explicit arguments :
-!        --------------------
-!        KM - zonal wave-number
-!        POA1 - spectral fields for zonal wavenumber KM (basic var.)
-!        POA2 - spectral fields for zonal wavenumber KM (vor. div.)
-!        PSPVOR - spectral vorticity
-!        PSPDIV - spectral divergence
-!        PSPSCALAR - spectral scalar variables
-
-!        Implicit arguments :
-!        --------------------
-
-!     Method.
-!     -------
-
-!     Externals.  UPDSP_VIEWB - basic transfer routine
-!     ----------
-
-!     Reference.
-!     ----------
-!        ECMWF Research Department documentation of the IFS
-
-!     Author.
-!     -------
-!        Mats Hamrud and Philippe Courtier  *ECMWF*
-
-!     Modifications.
-!     --------------
-!        Original : 88-02-02
-!        Modified : 91-07-01 Philippe Courtier/Mats Hamrud - Rewrite
-!                            for uv formulation
-!        Modified : 94-08-02 R. El Khatib - interface to UPDSP_VIEWB
-!        M.Hamrud : 94-11-01 New conf 'G' - vor,div->vor,div
-!                            instead of u,v->vor,div
-!        MPP Group: 95-10-01 Support for Distributed Memory version
 !     ------------------------------------------------------------------
 
 USE PARKIND1,                             ONLY: JPIM, JPRB

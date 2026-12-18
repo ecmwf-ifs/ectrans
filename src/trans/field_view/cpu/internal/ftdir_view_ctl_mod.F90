@@ -13,44 +13,20 @@ CONTAINS
 SUBROUTINE FTDIR_VIEW_CTL(KF_GP,KF_FS,YDGP)
 
 
-!**** *FTDIR_VIEW_CTL - Direct Fourier transform control
+!**** *FTDIR_VIEW_CTL* - Direct Fourier transform control
 
-!     Purpose. Control routine for Grid-point to Fourier transform
+!     Purpose.
 !     --------
-
-!**   Interface.
-!     ----------
-!     CALL FTDIR_VIEW_CTL(..)
+!        Control routine for the grid-point to Fourier space transform. The grid-point views are
+!        transposed to the latitudinal distribution (TRGTOL_VIEW), Fourier transformed latitude by
+!        latitude (FTDIR) and the result is copied into the Fourier buffer FOUBUF_IN (FOURIER_OUT).
 
 !     Explicit arguments :
 !     --------------------
-!     KF_UV_G      - global number of spectral u-v fields
-!     KF_SCALARS_G - global number of scalar spectral fields
-!     KF_GP        - total number of output gridpoint fields
-!     KF_FS        - total number of fields in fourier space
-!     PGP     -  gridpoint array
-!     KVSETUV - "B" set in spectral/fourier space for
-!                u and v variables
-!     KVSETSC - "B" set in spectral/fourier space for
-!                scalar variables
-!     KPTRGP  -  pointer array to fields in gridpoint space
+!        KF_GP   - total number of grid-point fields
+!        KF_FS   - number of fields in Fourier space (owned by this V-set)
+!        YDGP(:) - views of grid-point fields, each tagged with its V-set (input)
 
-!     Method.
-!     -------
-
-!     Externals.  TRGTOL      - transposition routine
-!     ----------  FOURIER_OUT - copy fourier data to Fourier buffer
-!                 FTDIR       - fourier transform
-
-!     Author.
-!     -------
-!        Mats Hamrud *ECMWF*
-
-!     Modifications.
-!     --------------
-!        Original : 00-03-03
-!        R. El Khatib 09-Sep-2020 NSTACK_MEMORY_TR
-!      R. El Khatib 01-Jun-2022 contiguous pointer
 !     ------------------------------------------------------------------
 
 USE PARKIND1,                             ONLY: JPIM, JPRB

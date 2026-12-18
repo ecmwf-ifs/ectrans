@@ -24,6 +24,23 @@ MODULE LTDIR_VIEW_MOD
 
 CONTAINS
   FUNCTION PREPARE_LTDIR(ALLOCATOR, KF_FS, KF_UV) RESULT(HLTDIR)
+
+    !**** *PREPARE_LTDIR* - Reserve memory for LTDIR_VIEW
+
+    !     Purpose.
+    !     --------
+    !        Reserve space in the buffered allocator for the work arrays of LTDIR_VIEW (the spectral
+    !        output arrays POA1 and POA2 and the Legendre transform output).
+
+    !     Explicit arguments :
+    !     --------------------
+    !        ALLOCATOR - buffered allocator
+    !        KF_FS     - number of fields in Fourier space
+    !        KF_UV     - local number of u-v fields
+    !        HLTDIR    - handle to the reservation (result)
+
+    !     ------------------------------------------------------------------
+
     USE TPM_DISTR,              ONLY: D
     USE TPM_DIM,                ONLY: R
     USE ISO_C_BINDING,          ONLY: C_SIZEOF
@@ -79,57 +96,30 @@ CONTAINS
     USE ECTRANS_FIELD_VIEW_INTERNAL_UTIL_MOD, ONLY: SPEC_VIEW
     USE UPDSPB_VIEW_MOD,                      ONLY: UPDSPB_VIEW
 
-    !**** *LTDIR* - Control of Direct Legendre transform step
+    !**** *LTDIR_VIEW* - Direct Legendre transform
 
     !     Purpose.
     !     --------
-    !        Tranform from Fourier space to spectral space, compute
-    !        vorticity and divergence.
+    !        Transform from Fourier space to spectral space for all local zonal wavenumbers, compute
+    !        vorticity and divergence from u and v, and update the spectral views.
 
-    !**   Interface.
-    !     ----------
-    !        *CALL* *LTDIR(...)*
+    !     Explicit arguments :
+    !     --------------------
+    !        ALLOCATOR      - buffered allocator
+    !        HLTDIR         - handle to the memory reserved by PREPARE_LTDIR
+    !        ZINPS(:)       - symmetric part of the Fourier fields (input)
+    !        ZINPA(:)       - antisymmetric part of the Fourier fields (input)
+    !        ZINPS0(:)      - symmetric part of the Fourier fields for zonal wavenumber 0, in double
+    !                         precision (input)
+    !        ZINPA0(:)      - antisymmetric part of the Fourier fields for zonal wavenumber 0, in
+    !                         double precision (input)
+    !        KF_FS          - number of fields in Fourier space
+    !        KF_UV          - local number of u-v fields
+    !        KF_SCALARS     - local number of scalar fields
+    !        YDSPVVOR(:)    - views of local spectral vorticity fields (output)
+    !        YDSPVDIV(:)    - views of local spectral divergence fields (output)
+    !        YDSPVSCALAR(:) - views of local spectral scalar fields (output)
 
-    !        Explicit arguments :
-    !        --------------------  KM     - zonal wavenumber
-    !                              KMLOC  - local zonal wavenumber
-
-    !        Implicit arguments :  None
-    !        --------------------
-
-    !     Method.
-    !     -------
-
-    !     Externals.
-    !     ----------
-    !         PRFI2   - prepares the Fourier work arrays for model variables.
-    !         LEDIR   - direct Legendre transform
-    !         UVTVD   -
-    !         UPDSP   - updating of spectral arrays (fields)
-
-    !     Reference.
-    !     ----------
-    !        ECMWF Research Department documentation of the IFS
-
-    !     Author.
-    !     -------
-    !        Mats Hamrud and Philippe Courtier  *ECMWF*
-
-    !     Modifications.
-    !     --------------
-    !        Original : 87-11-24
-    !        Modified : 91-07-01 Philippe Courtier/Mats Hamrud - Rewrite
-    !                            for uv formulation
-    !        Modified 93-03-19 D. Giard - CDCONF='T' for tendencies
-    !        Modified 93-11-18 M. Hamrud - use only one Fourier buffer
-    !        Modified 94-04-06 R. El khatib Full-POS implementation
-    !        M.Hamrud  : 94-11-01 New conf 'G' - vor,div->vor,div
-    !                             instead of u,v->vor,div
-    !        MPP Group : 95-10-01 Support for Distributed Memory version
-    !        K. YESSAD (AUGUST 1996):
-    !               - Legendre transforms for transmission coefficients.
-    !        Modified : 04/06/99 D.Salmond : change order of AIA and SIA
-    !        R. El Khatib 12-Jul-2012 LDSPC2 replaced by UVTVD
     !     ------------------------------------------------------------------
 
     IMPLICIT NONE

@@ -22,6 +22,23 @@ MODULE TRGTOL_VIEW_MOD
   END TYPE
 CONTAINS
   FUNCTION PREPARE_TRGTOL(ALLOCATOR,KF_GP,KF_FS) RESULT(HTRGTOL)
+
+    !**** *PREPARE_TRGTOL* - Reserve memory for TRGTOL_VIEW
+
+    !     Purpose.
+    !     --------
+    !        Reserve space in the buffered allocator for the send and receive buffers of TRGTOL_VIEW
+    !        and for its output array PREEL_REAL.
+
+    !     Explicit arguments :
+    !     --------------------
+    !        ALLOCATOR - buffered allocator
+    !        KF_GP     - total number of grid-point fields
+    !        KF_FS     - number of fields in Fourier space
+    !        HTRGTOL   - handle to the reservation (result)
+
+    !     ------------------------------------------------------------------
+
     USE PARKIND_ECTRANS,        ONLY: JPIM, JPRBT, JPIB
     USE TPM_DISTR,              ONLY: D
     USE BUFFERED_ALLOCATOR_MOD, ONLY: BUFFERED_ALLOCATOR, RESERVE
@@ -49,60 +66,23 @@ CONTAINS
 
   SUBROUTINE TRGTOL_VIEW(ALLOCATOR,HTRGTOL,PREEL_REAL,KF_FS,KF_GP,KVSET, YDGP)
 
-    !**** *TRGTOL_VIEW * - transposition of grid point data from column
-    !                 structure to latitudinal. Reorganize data between
-    !                 grid point calculations and direct Fourier Transform
-
-    ! Version using CUDA-aware MPI
+    !**** *TRGTOL_VIEW* - Transposition from grid-point to latitudinal structure
 
     !     Purpose.
     !     --------
+    !        Transposition of grid-point data from column structure to latitudinal structure,
+    !        between grid-point calculations and the direct Fourier transform. Uses CUDA-aware MPI.
 
+    !     Explicit arguments :
+    !     --------------------
+    !        ALLOCATOR     - buffered allocator
+    !        HTRGTOL       - handle to the memory reserved by PREPARE_TRGTOL
+    !        PREEL_REAL(:) - latitudinal data ready for direct FFT (output)
+    !        KF_FS         - number of fields in Fourier space
+    !        KF_GP         - total number of grid-point fields
+    !        KVSET(:)      - V-set for each grid-point field
+    !        YDGP(:)       - views of blocked grid-point fields (input)
 
-    !**   Interface.
-    !     ----------
-    !        *call* *trgtol(...)
-
-    !        Explicit arguments :
-    !        --------------------
-    !           PREEL_REAL    -  Latitudinal data ready for direct FFT (output)
-    !           YDGP    -  Blocked grid point data    (input)
-
-    !        Implicit arguments :
-    !        --------------------
-
-    !     Method.
-    !     -------
-    !        See documentation
-
-    !     Externals.
-    !     ----------
-
-    !     Reference.
-    !     ----------
-    !        ECMWF Research Department documentation of the IFS
-
-    !     Author.
-    !     -------
-    !        MPP Group *ECMWF*
-
-    !     Modifications.
-    !     --------------
-    !        Original: 95-10-01
-    !        D.Dent  : 97-08-04   Reorganisation to allow
-    !                             NPRTRV to differ from NPRGPEW
-    !                : 98-06-17   add mailbox control logic (from TRLTOM)
-    !        =99-03-29= Mats Hamrud and Deborah Salmond
-    !                   JUMP in FFT's changed to 1
-    !                   KINDEX introduced and ZCOMBUF not used for same PE
-    !         01-11-23  Deborah Salmond and John Hague
-    !                    LIMP_NOOLAP Option for non-overlapping message passing
-    !                    and buffer packing
-    !         01-12-18  Peter Towers
-    !                   Improved vector performance of GTOL_PACK,GTOL_UNPACK
-    !         03-04-02  G. Radnoti: call barrier always when nproc>1
-    !         08-01-01  G.Mozdzynski: cleanup
-    !         09-01-02  G.Mozdzynski: use non-blocking recv and send
     !     ------------------------------------------------------------------
 
     USE PARKIND_ECTRANS,                      ONLY: JPIM, JPRBT, JPIB

@@ -25,6 +25,26 @@ MODULE LTINV_VIEW_MOD
 
 CONTAINS
   FUNCTION PREPARE_LTINV(ALLOCATOR,KF_UV,KF_SCALARS,LVORGP,LDIVGP,LSCDERS) RESULT(HLTINV)
+
+    !**** *PREPARE_LTINV* - Reserve memory for LTINV_VIEW
+
+    !     Purpose.
+    !     --------
+    !        Reserve space in the buffered allocator for the work arrays of LTINV_VIEW (the spectral
+    !        input array PIA and the Legendre transform input and output).
+
+    !     Explicit arguments :
+    !     --------------------
+    !        ALLOCATOR  - buffered allocator
+    !        KF_UV      - local number of u-v fields
+    !        KF_SCALARS - local number of scalar fields
+    !        LVORGP     - whether vorticity is required in grid-point space
+    !        LDIVGP     - whether divergence is required in grid-point space
+    !        LSCDERS    - whether N-S derivatives of scalars are required
+    !        HLTINV     - handle to the reservation (result)
+
+    !     ------------------------------------------------------------------
+
     USE PARKIND_ECTRANS,        ONLY: JPIM, JPRBT, JPRD, JPIB
     USE TPM_DISTR,              ONLY: D
     USE TPM_DIM,                ONLY: R
@@ -124,50 +144,30 @@ CONTAINS
     USE ECTRANS_FIELD_VIEW_INTERNAL_UTIL_MOD, ONLY: SPEC_VIEW
 
     !**** *LTINV_VIEW* - Inverse Legendre transform
-    !
+
     !     Purpose.
     !     --------
-    !        Tranform from Laplace space to Fourier space, compute U and V
-    !        and north/south derivatives of state variables.
+    !        Transform from spectral space to Fourier space for all local zonal wavenumbers. The
+    !        spectral fields are extracted from the views (PRFI1B_VIEW), u and v are computed from
+    !        vorticity and divergence (VDTUV) and N-S derivatives of scalars are computed (SPNSDE)
+    !        before the inverse Legendre transform (LEINV).
 
-    !**   Interface.
-    !     ----------
-    !        *CALL* *LTINV_VIEW(...)
+    !     Explicit arguments :
+    !     --------------------
+    !        ALLOCATOR     - buffered allocator
+    !        HLTINV        - handle to the memory reserved by PREPARE_LTINV
+    !        KF_UV         - local number of u-v fields
+    !        KF_SCALARS    - local number of scalar fields
+    !        YDSPVOR(:)    - views of local spectral vorticity fields (input)
+    !        YDSPDIV(:)    - views of local spectral divergence fields (input)
+    !        YDSPSCALAR(:) - views of local spectral scalar fields (input)
+    !        ZOUTS(:)      - symmetric part of the Fourier fields (output)
+    !        ZOUTA(:)      - antisymmetric part of the Fourier fields (output)
+    !        ZOUTS0(:)     - symmetric part of the Fourier fields for zonal wavenumber 0, in double
+    !                        precision (output)
+    !        ZOUTA0(:)     - antisymmetric part of the Fourier fields for zonal wavenumber 0, in
+    !                        double precision (output)
 
-    !        Explicit arguments :
-    !        --------------------
-    !          KM        - zonal wavenumber
-    !          KMLOC     - local zonal wavenumber
-    !          PSPVOR    - spectral vorticity
-    !          PSPDIV    - spectral divergence
-    !          PSPSCALAR - spectral scalar variables
-
-    !        Implicit arguments :  The Laplace arrays of the model.
-    !        --------------------  The values of the Legendre polynomials
-    !                              The grid point arrays of the model
-    !     Method.
-    !     -------
-
-    !     Externals.
-    !     ----------
-
-    !         PRFI1B  - prepares the spectral fields
-    !         VDTUV   - compute u and v from vorticity and divergence
-    !         SPNSDE  - compute north-south derivatives
-    !         LEINV   - Inverse Legendre transform
-
-    !     Reference.
-    !     ----------
-    !        ECMWF Research Department documentation of the IFS
-    !        Temperton, 1991, MWR 119 p1303
-
-    !     Author.
-    !     -------
-    !        Mats Hamrud  *ECMWF*
-
-    !     Modifications.
-    !     --------------
-    !        Original : 00-02-01 From LTINV_VIEW in IFS CY22R1
     !     ------------------------------------------------------------------
 
     IMPLICIT NONE

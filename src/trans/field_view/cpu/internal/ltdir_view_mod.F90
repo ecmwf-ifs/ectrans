@@ -28,59 +28,23 @@ USE UPDSP_VIEW_MOD,                       ONLY: UPDSP_VIEW
 USE CDMAP_MOD,                            ONLY: CDMAP
 USE ECTRANS_FIELD_VIEW_INTERNAL_UTIL_MOD, ONLY: SPEC_VIEW
 
-!**** *LTDIR_VIEW* - Control of Direct Legendre transform step
+!**** *LTDIR_VIEW* - Direct Legendre transform for one zonal wavenumber
 
 !     Purpose.
 !     --------
-!        Tranform from Fourier space to spectral space, compute
-!        vorticity and divergence.
+!        Transform from Fourier space to spectral space for zonal wavenumber KM, compute vorticity
+!        and divergence from u and v, and update the spectral views (UPDSP_VIEW).
 
-!**   Interface.
-!     ----------
-!        *CALL* *LTDIR_VIEW(...)*
+!     Explicit arguments :
+!     --------------------
+!        KM             - zonal wavenumber
+!        KMLOC          - local zonal wavenumber
+!        KF_UV          - local number of u-v fields
+!        KF_FS_CMPLX    - number of real Fourier fields (2 * number of fields in Fourier space)
+!        YDSPVVOR(:)    - views of local spectral vorticity fields (output)
+!        YDSPVDIV(:)    - views of local spectral divergence fields (output)
+!        YDSPVSCALAR(:) - views of local spectral scalar fields (output)
 
-!        Explicit arguments :
-!        --------------------  KM     - zonal wavenumber
-!                              KMLOC  - local zonal wavenumber
-
-!        Implicit arguments :  None
-!        --------------------
-
-!     Method.
-!     -------
-
-!     Externals.
-!     ----------
-!         PREPSNM - prepare REPSNM for wavenumber KM
-!         PRFI2   - prepares the Fourier work arrays for model variables.
-!         LDFOU2  - computations in Fourier space
-!         LEDIR   - direct Legendre transform
-!         UVTVD   -
-!         UPDSP   - updating of spectral arrays (fields)
-
-!     Reference.
-!     ----------
-!        ECMWF Research Department documentation of the IFS
-
-!     Author.
-!     -------
-!        Mats Hamrud and Philippe Courtier  *ECMWF*
-
-!     Modifications.
-!     --------------
-!        Original : 87-11-24
-!        Modified : 91-07-01 Philippe Courtier/Mats Hamrud - Rewrite
-!                            for uv formulation
-!        Modified 93-03-19 D. Giard - CDCONF='T' for tendencies
-!        Modified 93-11-18 M. Hamrud - use only one Fourier buffer
-!        Modified 94-04-06 R. El khatib Full-POS implementation
-!        M.Hamrud  : 94-11-01 New conf 'G' - vor,div->vor,div
-!                             instead of u,v->vor,div
-!        MPP Group : 95-10-01 Support for Distributed Memory version
-!        K. YESSAD (AUGUST 1996):
-!               - Legendre transforms for transmission coefficients.
-!        Modified : 04/06/99 D.Salmond : change order of AIA and SIA
-!        R. El Khatib 12-Jul-2012 LDSPC2 replaced by UVTVD
 !     ------------------------------------------------------------------
 
 IMPLICIT NONE

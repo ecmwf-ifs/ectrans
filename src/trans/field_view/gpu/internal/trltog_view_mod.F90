@@ -22,6 +22,23 @@ MODULE TRLTOG_VIEW_MOD
   END TYPE
 CONTAINS
   FUNCTION PREPARE_TRLTOG(ALLOCATOR,KF_FS,KF_GP) RESULT(HTRLTOG)
+
+    !**** *PREPARE_TRLTOG* - Reserve memory for TRLTOG_VIEW
+
+    !     Purpose.
+    !     --------
+    !        Reserve space in the buffered allocator for the send and receive buffers of
+    !        TRLTOG_VIEW.
+
+    !     Explicit arguments :
+    !     --------------------
+    !        ALLOCATOR - buffered allocator
+    !        KF_FS     - number of fields in Fourier space
+    !        KF_GP     - total number of grid-point fields
+    !        HTRLTOG   - handle to the reservation (result)
+
+    !     ------------------------------------------------------------------
+
     USE PARKIND_ECTRANS,        ONLY: JPIM, JPRBT, JPIB
     USE TPM_DISTR,              ONLY: D
     USE BUFFERED_ALLOCATOR_MOD, ONLY: BUFFERED_ALLOCATOR, RESERVE
@@ -48,61 +65,24 @@ CONTAINS
 
   SUBROUTINE TRLTOG_VIEW(ALLOCATOR,HTRLTOG,PREEL_REAL,KF_FS,KF_GP,KVSET, YDGP)
 
-    !**** *trltog * - transposition of grid point data from latitudinal
-    !   to column structure. This takes place between inverse
-    !                 FFT and grid point calculations.
-    !                 TRLTOG_VIEW is the inverse of TRGTOL
-
-    ! Version using CUDA-aware MPI
+    !**** *TRLTOG_VIEW* - Transposition from latitudinal to grid-point structure
 
     !     Purpose.
     !     --------
+    !        Transposition of grid-point data from latitudinal structure to column structure,
+    !        between the inverse Fourier transform and grid-point calculations. This is the inverse
+    !        of TRGTOL_VIEW. Uses CUDA-aware MPI.
 
+    !     Explicit arguments :
+    !     --------------------
+    !        ALLOCATOR     - buffered allocator
+    !        HTRLTOG       - handle to the memory reserved by PREPARE_TRLTOG
+    !        PREEL_REAL(:) - latitudinal data after inverse FFT (input)
+    !        KF_FS         - number of fields in Fourier space
+    !        KF_GP         - total number of grid-point fields
+    !        KVSET(:)      - V-set for each grid-point field
+    !        YDGP(:)       - views of blocked grid-point fields (output)
 
-    !**   Interface.
-    !     ----------
-    !        *call* *trltog(...)
-
-    !        Explicit arguments :
-    !        --------------------
-    !           PREEL_REAL    -  Latitudinal data ready for direct FFT (input)
-    !           YDGP     -  grid points fields list    (output)
-    !           KVSET    - "v-set" for each field      (input)
-
-    !        Implicit arguments :
-    !        --------------------
-
-    !     Method.
-    !     -------
-    !        See documentation
-
-    !     Externals.
-    !     ----------
-
-    !     Reference.
-    !     ----------
-    !        ECMWF Research Department documentation of the IFS
-
-    !     Author.
-    !     -------
-    !        MPP Group *ECMWF*
-
-    !     Modifications.
-    !     --------------
-    !        Original  : 95-10-01
-    !        D.Dent    : 97-08-04 Reorganisation to allow NPRTRV
-    !                             to differ from NPRGPEW
-    !        =99-03-29= Mats Hamrud and Deborah Salmond
-    !                   JUMP in FFT's changed to 1
-    !                   INDEX introduced and ZCOMBUF not used for same PE
-    !         01-11-23  Deborah Salmond and John Hague
-    !                   LIMP_NOOLAP Option for non-overlapping message passing
-    !                               and buffer packing
-    !         01-12-18  Peter Towers
-    !                   Improved vector performance of LTOG_PACK,LTOG_UNPACK
-    !         03-0-02   G. Radnoti: Call barrier always when nproc>1
-    !         08-01-01  G.Mozdzynski: cleanup
-    !         09-01-02  G.Mozdzynski: use non-blocking recv and send
     !     ------------------------------------------------------------------
 
     USE PARKIND_ECTRANS,                      ONLY: JPIM, JPRBT, JPIB

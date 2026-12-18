@@ -19,71 +19,35 @@ SUBROUTINE INV_TRANS_VIEW_CTL(KPROMA,KGPBLKS, &
                             & YDGVSCALAR_NS, YDGVSCALAR_EW,&
                             & FSPGL_PROC)
 
-!**** *INV_TRANS_VIEW_CTL* - Control routine for inverse spectral transform.
+!**** *INV_TRANS_VIEW_CTL* - Control routine for inverse spectral transform
 
 !     Purpose.
 !     --------
-!        Control routine for the inverse spectral transform
-
-!**   Interface.
-!     ----------
-!     CALL INV_TRANS_VIEW_CTL(...)
+!        Control routine for the inverse spectral transform operating on field views. The spectral
+!        fields are transformed to Fourier space with the inverse Legendre transform
+!        (LTINV_VIEW_CTL) and then to grid-point space (FTINV_VIEW_CTL). Which optional outputs are
+!        computed is determined by which grid-point view lists are non-empty. The grid-point views
+!        cover all fields, each tagged with the V-set that owns it, while the spectral views cover
+!        only the fields owned by this V-set.
 
 !     Explicit arguments :
 !     --------------------
-!     KF_UV_G      - global number of spectral u-v fields
-!     KF_SCALARS_G - global number of scalar spectral fields
-!     KF_GP        - total number of output gridpoint fields
-!     KF_FS        - total number of fields in fourier space
-!     KF_OUT_LT    - total number of fields coming out from inverse LT
-!     KF_UV        - local number of spectral u-v fields
-!     KF_SCALARS   - local number of scalar spectral fields
-!     KF_SCDERS    - local number of derivatives of scalar spectral fields
-!     PSPVOR(:,:)  - spectral vorticity (input)
-!     PSPDIV(:,:)  - spectral divergence (input)
-!     PSPSCALAR(:,:) - spectral scalarvalued fields (input)
-!     KVSETUV(:)  - indicating which 'b-set' in spectral space owns a
-!                   vor/div field. Equivalant to NBSETLEV in the IFS.
-!                   The length of KVSETUV should be the GLOBAL number
-!                   of u/v fields which is the dimension of u and v releated
-!                   fields in grid-point space.
-!     KVESETSC(:) - indicating which 'b-set' in spectral space owns a
-!                   scalar field. As for KVSETUV this argument is required
-!                   if the total number of processors is greater than
-!                   the number of processors used for distribution in
-!                   spectral wave space.
-!     FSPGL_PROC  - external procedure to be executed in fourier space
-!                   before transposition
-!     PGP(:,:,:)  - gridpoint fields (output)
-
-!                  The ordering of the output fields is as follows (all
-!                  parts are optional depending on the input switches):
-
-!       vorticity     : KF_UV_G fields
-!       divergence    : KF_UV_G fields
-!       u             : KF_UV_G fields
-!       v             : KF_UV_G fields
-!       scalar fields : KF_SCALARS_G fields
-!       N-S derivative of scalar fields : KF_SCALARS_G fields
-!       E-W derivative of u : KF_UV_G fields
-!       E-W derivative of v : KF_UV_G fields
-!       E-W derivative of scalar fields : KF_SCALARS_G fields
-
-!     Method.
-!     -------
-
-!     Externals.  SHUFFLE     - reshuffle fields for load balancing
-!     ----------  FIELD_SPLIT - split fields in NPROMATR packets
-!                 LTINV_CTL   - control of Legendre transform
-!                 FTINV_CTL   - control of Fourier transform
-
-!     Author.
-!     -------
-!        Mats Hamrud *ECMWF*
-
-!     Modifications.
-!     --------------
-!        Original : 01-01-03
+!        KPROMA           - number of grid points per block (NPROMA)
+!        KGPBLKS          - number of grid-point blocks
+!        YDSPVVOR(:)      - views of local spectral vorticity fields (input)
+!        YDSPVDIV(:)      - views of local spectral divergence fields (input)
+!        YDSPVSCALAR(:)   - views of local spectral scalar fields (input)
+!        YDGVU(:)         - views of grid-point u-wind fields (output)
+!        YDGVV(:)         - views of grid-point v-wind fields (output)
+!        YDGVVOR(:)       - views of grid-point vorticity fields (output, may be empty)
+!        YDGVDIV(:)       - views of grid-point divergence fields (output, may be empty)
+!        YDGVSCALAR(:)    - views of grid-point scalar fields (output)
+!        YDGVU_EW(:)      - views of grid-point E-W derivatives of u (output, may be empty)
+!        YDGVV_EW(:)      - views of grid-point E-W derivatives of v (output, may be empty)
+!        YDGVSCALAR_NS(:) - views of grid-point N-S derivatives of scalars (output, may be empty)
+!        YDGVSCALAR_EW(:) - views of grid-point E-W derivatives of scalars (output, may be empty)
+!        FSPGL_PROC       - optional external procedure to be executed in Fourier space before
+!                           transposition
 
 !     ------------------------------------------------------------------
 

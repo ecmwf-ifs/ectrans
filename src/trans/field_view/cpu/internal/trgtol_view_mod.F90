@@ -25,39 +25,22 @@ CONTAINS
 
 SUBROUTINE TRGTOL_VIEW(PGLAT, KF_FS, KF_GP,KVSET, YDGP)
 
-!**** *TRGTOL_VIEW * - head routine for transposition of grid point data from column
-!                 structure to latitudinal. Reorganize data between
-!                 grid point calculations and direct Fourier Transform
+!**** *TRGTOL_VIEW* - Transposition from grid-point to latitudinal structure
 
-!**   Interface.
-!     ----------
-!        *call* *TRGTOL_VIEW_prolog(...)
+!     Purpose.
+!     --------
+!        Head routine for the transposition of grid-point data from column structure to latitudinal
+!        structure, between grid-point calculations and the direct Fourier transform. Sets up the
+!        transposition buffers and calls TRGTOL_VIEW_COMM.
 
-!        Explicit arguments :
-!        --------------------
+!     Explicit arguments :
+!     --------------------
+!        PGLAT    - latitudinal data ready for direct FFT (output)
+!        KF_FS    - number of fields in Fourier space
+!        KF_GP    - total number of grid-point fields
+!        KVSET(:) - V-set for each grid-point field
+!        YDGP(:)  - views of blocked grid-point fields (input)
 
-!        Implicit arguments :
-!        --------------------
-
-!     Method.
-!     -------
-!        See documentation
-
-!     Externals.
-!     ----------
-
-!     Reference.
-!     ----------
-!        ECMWF Research Department documentation of the IFS
-
-!     Author.
-!     -------
-!        R. El Khatib *Meteo-France*
-
-!     Modifications.
-!     --------------
-!        Original  : 18-Aug-2014 from TRGTOL_VIEW
-!        R. El Khatib 09-Sep-2020 NSTACK_MEMORY_TR
 !     ------------------------------------------------------------------
 
 USE TRGL_MOD, ONLY: ALLOCATE_BUFFERS_CST, TRGL_PROLOG, ALLOCATE_BUFFERS_SR
@@ -94,59 +77,23 @@ END SUBROUTINE TRGTOL_VIEW
 
 SUBROUTINE TRGTOL_VIEW_COMM(PGLAT, KF_FS, KF_GP,KVSET, YDGP,YDBUFS)
 
-!**** *TRGTOL_VIEW_COMM * - transposition of grid point data from column
-!                 structure to latitudinal. Reorganize data between
-!                 grid point calculations and direct Fourier Transform
+!**** *TRGTOL_VIEW_COMM* - Transposition from grid-point to latitudinal structure
 
 !     Purpose.
 !     --------
+!        Transposition of grid-point data from column structure to latitudinal structure, between
+!        grid-point calculations and the direct Fourier transform. Data that stay on this task are
+!        copied directly, the rest are exchanged with MPI.
 
+!     Explicit arguments :
+!     --------------------
+!        PGLAT    - latitudinal data ready for direct FFT (output)
+!        KF_FS    - number of fields in Fourier space
+!        KF_GP    - total number of grid-point fields
+!        KVSET(:) - V-set for each grid-point field
+!        YDGP(:)  - views of blocked grid-point fields (input)
+!        YDBUFS   - transposition buffer metadata, set up by TRGL_PROLOG
 
-!**   Interface.
-!     ----------
-!        *call* *TRGTOL_VIEW(...)
-
-!        Explicit arguments :
-!        --------------------
-!           PGLAT    -  Latitudinal data ready for direct FFT (output)
-!           PGP    -  Blocked grid point data    (input)
-
-!        Implicit arguments :
-!        --------------------
-
-!     Method.
-!     -------
-!        See documentation
-
-!     Externals.
-!     ----------
-
-!     Reference.
-!     ----------
-!        ECMWF Research Department documentation of the IFS
-
-!     Author.
-!     -------
-!        MPP Group *ECMWF*
-
-!     Modifications.
-!     --------------
-!        Original: 95-10-01
-!        D.Dent  : 97-08-04   Reorganisation to allow
-!                             NPRTRV to differ from NPRGPEW
-!                : 98-06-17   add mailbox control logic (from TRLTOM)
-!        =99-03-29= Mats Hamrud and Deborah Salmond
-!                   JUMP in FFT's changed to 1
-!                   KINDEX introduced and PCOMBUF not used for same PE
-!         01-11-23  Deborah Salmond and John Hague
-!                    LIMP_NOOLAP Option for non-overlapping message passing
-!                    and buffer packing
-!         01-12-18  Peter Towers
-!                   Improved vector performance of GTOL_PACK,GTOL_UNPACK
-!         03-04-02  G. Radnoti: call barrier always when nproc>1
-!         08-01-01  G.Mozdzynski: cleanup
-!         09-01-02  G.Mozdzynski: use non-blocking recv and send
-!        R. El Khatib 09-Sep-2020 64 bits addressing for PGLAT
 !     ------------------------------------------------------------------
 
 USE MPL_MODULE,    ONLY: MPL_RECV, MPL_SEND, MPL_WAIT, JP_NON_BLOCKING_STANDARD, MPL_WAITANY, &

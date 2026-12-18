@@ -16,22 +16,16 @@ SUBROUTINE LTDIR_VIEW_CTL(KF_FS, YDSPVVOR, YDSPVDIV, YDSPVSCALAR)
 
 !     Purpose.
 !     --------
-!        Direct Legendre transform
-
-!**   Interface.
-!     ----------
-!     CALL LTDIR_VIEW_CTL(...)
+!        Control routine for the direct Legendre transform. The Fourier data are transposed from the
+!        Fourier-space to the spectral-space distribution (TRLTOM), then the direct Legendre
+!        transform is performed for each local zonal wavenumber (LTDIR_VIEW).
 
 !     Explicit arguments :
 !     --------------------
-!     KF_FS      - number of fields in Fourier space
-!     KF_UV      - local number of spectral u-v fields
-!     KF_SCALARS - local number of scalar spectral fields
-!     PSPVOR(:,:) - spectral vorticity (output)
-!     PSPDIV(:,:) - spectral divergence (output)
-!     PSPSCALAR(:,:) - spectral scalarvalued fields (output)
-!     KFLDPTRUV(:) - field pointer for vorticity and divergence (input)
-!     KFLDPTRSC(:) - field pointer for scalarvalued fields (input)
+!        KF_FS          - number of fields in Fourier space
+!        YDSPVVOR(:)    - views of local spectral vorticity fields (output)
+!        YDSPVDIV(:)    - views of local spectral divergence fields (output)
+!        YDSPVSCALAR(:) - views of local spectral scalar fields (output)
 
 !     ------------------------------------------------------------------
 

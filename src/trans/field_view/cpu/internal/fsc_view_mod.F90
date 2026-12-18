@@ -14,36 +14,23 @@ SUBROUTINE FSC_VIEW(KGL,&
  & YDPUV,YDPSCALAR,&
  & YDPUV_EW,YDPSCALAR_NS,YDPSCALAR_EW)
 
-!**** *FSC_VIEW - Division by a*cos(theta), east-west derivatives
+!**** *FSC_VIEW* - Division by a*cos(theta), east-west derivatives
 
 !     Purpose.
 !     --------
-!        In Fourier space divide u and v and all north-south
-!        derivatives by a*cos(theta). Also compute east-west derivatives
-!        of u,v,thermodynamic, passiv scalar variables and surface
-!        pressure.
+!        For one latitude in Fourier space, divide u, v and the N-S derivatives of scalars by
+!        a*cos(theta), and compute the E-W derivatives of u and v (if LUVDER) and of the scalars (if
+!        scalar N-S derivatives are present). For shifted lat-lon output grids, a phase shift is
+!        first applied to all fields.
 
-!**   Interface.
-!     ----------
-!        CALL FSC_VIEW(..)
-!        Explicit arguments :  PUV     - u and v
-!        --------------------  PSCALAR - scalar valued varaibles
-!                              PNSDERS - N-S derivative of S.V.V.
-!                              PEWDERS - E-W derivative of S.V.V.
-!                              PUVDERS - E-W derivative of u and v
-!     Method.
-!     -------
-
-!     Externals.   None.
-!     ----------
-
-!     Author.
-!     -------
-!        Mats Hamrud *ECMWF*
-
-!     Modifications.
-!     --------------
-!        Original : 00-03-03 (From SC2FSC_VIEW)
+!     Explicit arguments :
+!     --------------------
+!        KGL             - local latitude index in Fourier space
+!        YDPUV(:)        - views of Fourier u-wind then v-wind fields (input/output)
+!        YDPSCALAR(:)    - views of Fourier scalar fields (input/output)
+!        YDPUV_EW(:)     - views of Fourier E-W derivatives of u then v (output)
+!        YDPSCALAR_NS(:) - views of Fourier N-S derivatives of scalars (input/output)
+!        YDPSCALAR_EW(:) - views of Fourier E-W derivatives of scalars (output)
 
 !     ------------------------------------------------------------------
 

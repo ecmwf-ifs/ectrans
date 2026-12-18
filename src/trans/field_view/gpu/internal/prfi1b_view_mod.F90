@@ -18,45 +18,21 @@ MODULE PRFI1B_VIEW_MOD
   USE TPM_DISTR,                            ONLY: D
   USE ECTRANS_FIELD_VIEW_INTERNAL_UTIL_MOD, ONLY: SPEC_VIEW
 
-  !**** *PRFI1* - Prepare spectral fields for inverse Legendre transform
+  !**** *PRFI1B_VIEW* - Prepare spectral fields for inverse Legendre transform
 
   !     Purpose.
   !     --------
-  !        To extract the spectral fields for a specific zonal wavenumber
-  !        and put them in an order suitable for the inverse Legendre           .
-  !        tranforms.The ordering is from NSMAX to KM for better conditioning.
-  !        Elements 1,2 and NLCM(KM)+1 are zeroed in preparation for computing
-  !        u,v and derivatives in spectral space.
+  !        Extract the spectral fields for all local zonal wavenumbers and put them in an order
+  !        suitable for the inverse Legendre transform. For each zonal wavenumber KM the ordering is
+  !        from NSMAX to KM for better conditioning, and the extra elements needed for computing u,
+  !        v and derivatives in spectral space are zeroed.
 
-  !**   Interface.
-  !     ----------
-  !        *CALL* *PRFI1B_VIEW(...)*
-
-  !        Explicit arguments :  KM     - zonal wavenumber
-  !        ------------------    PIA    - spectral components for transform
-  !                              YDSP    - spectral arrays
-
-
-  !        Implicit arguments :  None.
-  !        --------------------
-
-  !     Method.
-  !     -------
-
-  !     Externals.   None.
-  !     ----------
-
-  !     Reference.
-  !     ----------
-  !        ECMWF Research Department documentation of the IFS
-
-  !     Author.
-  !     -------
-  !        Mats Hamrud and Philippe Courtier  *ECMWF*
-
-  !     Modifications.
-  !     --------------
-  !        Original : 00-02-01 From PRFI1B_VIEW in IFS CY22R1
+  !     Explicit arguments :
+  !     --------------------
+  !        PIA(:,:,:) - spectral components for the transform, dimensioned (2 * field, total
+  !                     wavenumber, local zonal wavenumber), with real and imaginary parts of each
+  !                     field consecutive (output)
+  !        YDSP(:)    - views of local spectral fields (input)
 
   !     ------------------------------------------------------------------
 

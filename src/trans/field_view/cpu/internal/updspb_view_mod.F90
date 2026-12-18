@@ -17,41 +17,15 @@ SUBROUTINE UPDSPB_VIEW(KM,POA,YDSPEC)
 
 !     Purpose.
 !     --------
-!        To update spectral arrays for a fixed zonal wave-number
-!         from values in POA.
+!        Update the spectral views for zonal wavenumber KM from the values in POA.
 
-!**   Interface.
-!     ----------
-!        CALL UPDSPB_VIEW(....)
+!     Explicit arguments :
+!     --------------------
+!        KM        - zonal wavenumber
+!        POA(:,:)  - spectral fields for zonal wavenumber KM, with real and imaginary parts of each
+!                    field in consecutive columns (input)
+!        YDSPEC(:) - views of local spectral fields (output)
 
-!        Explicit arguments :  KM - zonal wavenumber
-!        --------------------  POA - work array!
-!                              PSPEC - spectral array
-
-!        Implicit arguments :  None
-!        --------------------
-
-!     Method.
-!     -------
-
-!     Externals.
-!     ----------
-
-!     Reference.
-!     ----------
-!        ECMWF Research Department documentation of the IFS
-
-!     Author.
-!     -------
-!        Mats Hamrud and Philippe Courtier  *ECMWF*
-
-!     Modifications.
-!     --------------
-!        Original : 88-02-02
-!        D. Giard : 93-03-19 truncations NSMAX and NTMAX (see NOTE)
-!        R. El Khatib : 94-08-02 Replace number of fields by indexes of the
-!                       first and last field
-!        L. Isaksen : 95-06-06 Reordering of spectral arrays
 !     ------------------------------------------------------------------
 
 USE PARKIND1,                             ONLY: JPIM, JPRB

@@ -14,36 +14,22 @@ SUBROUTINE LTINV_VIEW_CTL(KF_OUT_LT,&
  & YDSPVVOR,YDSPVDIV,YDSPVSCALAR,&
  & FSPGL_PROC)
 
-!**** *LTINV_VIEW_CTL* - Control routine for inverse Legandre transform.
+!**** *LTINV_VIEW_CTL* - Control routine for inverse Legendre transform
 
 !     Purpose.
 !     --------
-!        Control routine for the inverse LEGENDRE transform
+!        Control routine for the inverse Legendre transform. The inverse Legendre transform is
+!        performed for each local zonal wavenumber (LTINV_VIEW), filling the Fourier buffer, which
+!        is then transposed from the spectral-space to the Fourier-space distribution (TRMTOL).
 
-!**   Interface.
-!     ----------
-!     CALL INV_TRANS_CTL(...)
-!     KF_OUT_LT    - number of fields coming out from inverse LT
-!     PSPVOR(:,:)  - spectral vorticity (input)
-!     PSPDIV(:,:)  - spectral divergence (input)
-!     PSPSCALAR(:,:) - spectral scalarvalued fields (input)
-!     FSPGL_PROC  - external procedure to be executed in fourier space
-!                   before transposition
-
-!     Method.
-!     -------
-
-!     Externals.
-!     ----------
-!
-
-!     Author.
-!     -------
-!        Mats Hamrud *ECMWF*
-
-!     Modifications.
-!     --------------
-!        Original : 00-06-03
+!     Explicit arguments :
+!     --------------------
+!        KF_OUT_LT      - number of fields coming out of the inverse Legendre transform
+!        YDSPVVOR(:)    - views of local spectral vorticity fields (input)
+!        YDSPVDIV(:)    - views of local spectral divergence fields (input)
+!        YDSPVSCALAR(:) - views of local spectral scalar fields (input)
+!        FSPGL_PROC     - optional external procedure to be executed in Fourier space before
+!                         transposition
 
 !     ------------------------------------------------------------------
 
@@ -68,9 +54,6 @@ PROCEDURE (FSPGL_INTF), INTENT(IN), POINTER, OPTIONAL  :: FSPGL_PROC
 
 INTEGER(KIND=JPIM) :: JM,IM,IBLEN,ILEI2,IDIM1
 INTEGER(KIND=JPIM) :: IF_UV,IF_SCALARS,IF_SCDERS
-!     IF_UV        - local number of spectral u-v fields
-!     IF_SCALARS   - local number of scalar spectral fields
-!     IF_SCDERS    - local number of derivatives of scalar spectral fields
 
 !     ------------------------------------------------------------------
 

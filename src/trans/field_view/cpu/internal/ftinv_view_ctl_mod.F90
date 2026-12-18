@@ -17,47 +17,29 @@ SUBROUTINE FTINV_VIEW_CTL(KF_GP,KF_FS,KF_OUT_LT,&
  & YDGVU_EW,YDGVV_EW,YDGVSCALAR_NS,YDGVSCALAR_EW)
 
 
-!**** *FTINV_VIEW_CTL - Inverse Fourier transform control
+!**** *FTINV_VIEW_CTL* - Inverse Fourier transform control
 
-!     Purpose. Control routine for Fourier to Gridpoint transform
+!     Purpose.
 !     --------
+!        Control routine for the Fourier to grid-point space transform. For each latitude the
+!        Fourier data are copied from the Fourier buffer (FOURIER_IN), the Fourier-space
+!        computations are performed (FSC_VIEW) and the inverse Fourier transform is applied (FTINV).
+!        The result is then transposed to the grid-point views (TRLTOG_VIEW).
 
-!**   Interface.
-!     ----------
-!        CALL FTINV_VIEW_CTL(..)
-
-!        Explicit arguments :
-!        --------------------
-!        PGP     -  gridpoint array
-!        KF_UV_G      - global number of spectral u-v fields
-!        KF_SCALARS_G - global number of scalar spectral fields
-!        KF_UV        - local number of spectral u-v fields
-!        KF_SCALARS   - local number of scalar spectral fields
-!        KF_SCDERS    - local number of derivatives of scalar spectral fields
-!        KF_GP        - total number of output gridpoint fields
-!        KF_FS        - total number of fields in fourier space
-!        KF_OUT_LT    - total number of fields coming out from inverse LT
-!        KVSETUV - "B"  set in spectral/fourier space for
-!                   u and v variables
-!        KVSETSC - "B" set in spectral/fourier space for
-!                  scalar variables
-
-!     Method.
-!     -------
-
-!     Externals.  TRLTOG      - transposition routine
-!     ----------  FOURIER_IN  - copy fourier data from Fourier buffer
-!                 FTINV       - fourier transform
-!                 FSC         - Fourier space computations
-
-!     Author.
-!     -------
-!        Mats Hamrud *ECMWF*
-
-!     Modifications.
-!     --------------
-!        Original : 00-03-03
-!        R. El Khatib 09-Sep-2020 NSTACK_MEMORY_TR
+!     Explicit arguments :
+!     --------------------
+!        KF_GP            - total number of grid-point fields
+!        KF_FS            - number of fields in Fourier space (owned by this V-set)
+!        KF_OUT_LT        - number of fields coming out of the inverse Legendre transform
+!        YDGVU(:)         - views of grid-point u-wind fields (output)
+!        YDGVV(:)         - views of grid-point v-wind fields (output)
+!        YDGVSCALAR(:)    - views of grid-point scalar fields (output)
+!        YDGVVOR(:)       - views of grid-point vorticity fields (output, may be empty)
+!        YDGVDIV(:)       - views of grid-point divergence fields (output, may be empty)
+!        YDGVU_EW(:)      - views of grid-point E-W derivatives of u (output, may be empty)
+!        YDGVV_EW(:)      - views of grid-point E-W derivatives of v (output, may be empty)
+!        YDGVSCALAR_NS(:) - views of grid-point N-S derivatives of scalars (output, may be empty)
+!        YDGVSCALAR_EW(:) - views of grid-point E-W derivatives of scalars (output, may be empty)
 
 !     ------------------------------------------------------------------
 
@@ -188,6 +170,23 @@ IF (.NOT.LALLOPERM) DEALLOCATE(FOUBUF)
 CONTAINS
 
 FUNCTION WRAP_G2S(YGP,PZGTF,KII) RESULT(YSP)
+
+  !**** *WRAP_G2S* - Wrap Fourier work array rows as spectral views
+
+  !     Purpose.
+  !     --------
+  !        Create a view onto a row of the Fourier work array for each grid-point field that is
+  !        owned by this V-set (MYSETV). Consecutive rows are used, starting from row KII.
+
+  !     Explicit arguments :
+  !     --------------------
+  !        YGP(:)     - views of grid-point fields, each tagged with its V-set (input)
+  !        PZGTF(:,:) - Fourier work array, dimensioned (field, point)
+  !        KII        - next row of PZGTF to use, incremented for each local field (input/output)
+  !        YSP(:)     - views onto the rows of PZGTF for the local fields (result)
+
+  !     ------------------------------------------------------------------
+
   TYPE(GRID_VIEW), INTENT(IN) :: YGP(:)
   TYPE(SPEC_VIEW), ALLOCATABLE :: YSP(:)
   REAL(KIND=JPRB),TARGET :: PZGTF(:,:)

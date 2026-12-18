@@ -32,53 +32,30 @@ USE ABORT_TRANS_MOD,                      ONLY: ABORT_TRANS
 USE CDMAP_MOD,                            ONLY: CDMAP
 USE ECTRANS_FIELD_VIEW_INTERNAL_UTIL_MOD, ONLY: SPEC_VIEW
 
-!**** *LTINV_VIEW* - Inverse Legendre transform
-!
+!**** *LTINV_VIEW* - Inverse Legendre transform for one zonal wavenumber
+
 !     Purpose.
 !     --------
-!        Tranform from Laplace space to Fourier space, compute U and V
-!        and north/south derivatives of state variables.
+!        Transform from spectral space to Fourier space for zonal wavenumber KM, computing u and v
+!        from vorticity and divergence and the N-S derivatives of scalars, and fill the Fourier
+!        buffer.
 
-!**   Interface.
-!     ----------
-!        *CALL* *LTINV_VIEW(...)
+!     Explicit arguments :
+!     --------------------
+!        KM            - zonal wavenumber
+!        KMLOC         - local zonal wavenumber
+!        KF_OUT_LT     - number of fields coming out of the inverse Legendre transform
+!        KF_UV         - local number of u-v fields
+!        KF_SCALARS    - local number of scalar fields
+!        KF_SCDERS     - local number of N-S derivatives of scalar fields
+!        KLEI2         - second dimension of the spectral work array
+!        KDIM1         - first dimension of the Legendre output arrays
+!        YDSPVOR(:)    - views of local spectral vorticity fields (input)
+!        YDSPDIV(:)    - views of local spectral divergence fields (input)
+!        YDSPSCALAR(:) - views of local spectral scalar fields (input)
+!        FSPGL_PROC    - optional external procedure to be executed in Fourier space before
+!                        transposition
 
-!        Explicit arguments :
-!        --------------------
-!          KM        - zonal wavenumber
-!          KMLOC     - local zonal wavenumber
-!          PSPVOR    - spectral vorticity
-!          PSPDIV    - spectral divergence
-!          PSPSCALAR - spectral scalar variables
-
-!        Implicit arguments :  The Laplace arrays of the model.
-!        --------------------  The values of the Legendre polynomials
-!                              The grid point arrays of the model
-!     Method.
-!     -------
-
-!     Externals.
-!     ----------
-
-!         PREPSNM - prepare REPSNM for wavenumber KM
-!         PRFI1B  - prepares the spectral fields
-!         VDTUV   - compute u and v from vorticity and divergence
-!         SPNSDE  - compute north-south derivatives
-!         LEINV   - Inverse Legendre transform
-!         ASRE1   - recombination of symmetric/antisymmetric part
-
-!     Reference.
-!     ----------
-!        ECMWF Research Department documentation of the IFS
-!        Temperton, 1991, MWR 119 p1303
-
-!     Author.
-!     -------
-!        Mats Hamrud  *ECMWF*
-
-!     Modifications.
-!     --------------
-!        Original : 00-02-01 From LTINV_VIEW in IFS CY22R1
 !     ------------------------------------------------------------------
 
 IMPLICIT NONE

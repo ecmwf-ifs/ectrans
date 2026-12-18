@@ -26,43 +26,22 @@ CONTAINS
 
 SUBROUTINE TRLTOG_VIEW(PGLAT, KF_FS, KF_GP, KVSET, YDGP)
 
-!**** *TRLTOG_VIEW * - head routine for transposition of grid point data from latitudinal
-!                 to column structure (this takes place between inverse
-!                 FFT and grid point calculations)
-!                 TRLTOG_VIEW is the inverse of TRGTOL
+!**** *TRLTOG_VIEW* - Transposition from latitudinal to grid-point structure
 
-!**   Interface.
-!     ----------
-!        *call* *TRLTOG_VIEW(...)
+!     Purpose.
+!     --------
+!        Head routine for the transposition of grid-point data from latitudinal structure to column
+!        structure, between the inverse Fourier transform and grid-point calculations. This is the
+!        inverse of TRGTOL_VIEW. Sets up the transposition buffers and calls TRLTOG_VIEW_COMM.
 
-!        Explicit arguments :
-!        --------------------
-!           PGLAT    -  Latitudinal data ready for direct FFT (input)
-!           PGP    -  Blocked grid point data    (output)
-!           IVSET    - "v-set" for each field      (input)
+!     Explicit arguments :
+!     --------------------
+!        PGLAT    - latitudinal data after inverse FFT (input)
+!        KF_FS    - number of fields in Fourier space
+!        KF_GP    - total number of grid-point fields
+!        KVSET(:) - V-set for each grid-point field
+!        YDGP(:)  - views of blocked grid-point fields (output)
 
-!        Implicit arguments :
-!        --------------------
-
-!     Method.
-!     -------
-!        See documentation
-
-!     Externals.
-!     ----------
-
-!     Reference.
-!     ----------
-!        ECMWF Research Department documentation of the IFS
-
-!     Author.
-!     -------
-!        R. El Khatib *Meteo-France*
-
-!     Modifications.
-!     --------------
-!        Original  : 18-Aug-2014 from TRLTOG_VIEW
-!        R. El Khatib 09-Sep-2020 NSTACK_MEMORY_TR
 !     ------------------------------------------------------------------
 
 USE TRGL_MOD, ONLY: ALLOCATE_BUFFERS_CST, TRGL_PROLOG, ALLOCATE_BUFFERS_SR
@@ -100,59 +79,24 @@ END SUBROUTINE TRLTOG_VIEW
 SUBROUTINE TRLTOG_VIEW_COMM(PGLAT, KF_FS, KF_GP, KVSET, YDGP,YDBUFS)
 
 
-!**** *TRLTOG_VIEW * - transposition of grid point data from latitudinal
-!                 to column structure. This takes place between inverse
-!                 FFT and grid point calculations.
-!                 TRLTOG_VIEW_COMM is the inverse of TRGTOL
+!**** *TRLTOG_VIEW_COMM* - Transposition from latitudinal to grid-point structure
 
 !     Purpose.
 !     --------
+!        Transposition of grid-point data from latitudinal structure to column structure, between
+!        the inverse Fourier transform and grid-point calculations. This is the inverse of
+!        TRGTOL_VIEW_COMM. Data that stay on this task are copied directly, the rest are exchanged
+!        with MPI.
 
-!**   Interface.
-!     ----------
-!        *call* *TRLTOG_VIEW(...)
+!     Explicit arguments :
+!     --------------------
+!        PGLAT    - latitudinal data after inverse FFT (input)
+!        KF_FS    - number of fields in Fourier space
+!        KF_GP    - total number of grid-point fields
+!        KVSET(:) - V-set for each grid-point field
+!        YDGP(:)  - views of blocked grid-point fields (output)
+!        YDBUFS   - transposition buffer metadata, set up by TRGL_PROLOG
 
-!        Explicit arguments :
-!        --------------------
-!           PGLAT    -  Latitudinal data ready for direct FFT (input)
-!           PGP    -  Blocked grid point data    (output)
-!           IVSET    - "v-set" for each field      (input)
-
-!        Implicit arguments :
-!        --------------------
-
-!     Method.
-!     -------
-!        See documentation
-
-!     Externals.
-!     ----------
-
-!     Reference.
-!     ----------
-!        ECMWF Research Department documentation of the IFS
-
-!     Author.
-!     -------
-!        MPP Group *ECMWF*
-
-!     Modifications.
-!     --------------
-!        Original  : 95-10-01
-!        D.Dent    : 97-08-04 Reorganisation to allow NPRTRV
-!                             to differ from NPRGPEW
-!        =99-03-29= Mats Hamrud and Deborah Salmond
-!                   JUMP in FFT's changed to 1
-!                   KINDEX introduced and PCOMBUF not used for same PE
-!         01-11-23  Deborah Salmond and John Hague
-!                   LIMP_NOOLAP Option for non-overlapping message passing
-!                               and buffer packing
-!         01-12-18  Peter Towers
-!                   Improved vector performance of LTOG_PACK,LTOG_UNPACK
-!         03-0-02   G. Radnoti: Call barrier always when nproc>1
-!         08-01-01  G.Mozdzynski: cleanup
-!         09-01-02  G.Mozdzynski: use non-blocking recv and send
-!        R. El Khatib 09-Sep-2020 64 bits addressing for PGLAT
 !     ------------------------------------------------------------------
 
 USE MPL_MODULE,    ONLY: MPL_RECV, MPL_SEND, MPL_WAIT, JP_NON_BLOCKING_STANDARD, MPL_WAITANY, &

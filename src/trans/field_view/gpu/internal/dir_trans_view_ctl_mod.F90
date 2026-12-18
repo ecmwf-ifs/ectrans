@@ -15,60 +15,27 @@ SUBROUTINE DIR_TRANS_VIEW_CTL(KPROMA,KGPBLKS, &
                             & YDSPVVOR, YDSPVDIV, YDSPVSCALAR, &
                             & YDGVU,YDGVV,YDGVSCALAR)
 
-!**** *DIR_TRANS_VIEW_CTL* - Control routine for direct spectral transform.
+!**** *DIR_TRANS_VIEW_CTL* - Control routine for direct spectral transform
 
 !     Purpose.
 !     --------
-!        Control routine for the direct spectral transform
-
-!**   Interface.
-!     ----------
-!     CALL DIR_TRANS_VIEW_CTL(...)
+!        Control routine for the direct spectral transform operating on field views. The grid-point
+!        fields are transposed to the latitudinal distribution (TRGTOL_VIEW), Fourier transformed
+!        (FTDIR), transposed to the spectral-space distribution (TRLTOM) and then transformed to
+!        spectral space with the direct Legendre transform (LTDIR_VIEW). The grid-point views cover
+!        all fields, each tagged with the V-set that owns it, while the spectral views cover only
+!        the fields owned by this V-set.
 
 !     Explicit arguments :
 !     --------------------
-!     KPROMA       - global number of spectral u-v fields
-!     KGPBLKS      - global number of scalar spectral fields
-!     IF_FS        - total number of fields in fourier space
-!     KF_UV        - local number of spectral u-v fields
-!     KF_SCALARS   - local number of scalar spectral fields
-!     PSPVOR(:,:)  - spectral vorticity
-!     PSPDIV(:,:)  - spectral divergence
-!     PSPSCALAR(:,:) - spectral scalarvalued fields
-!     KVSETUV(:)  - indicating which 'b-set' in spectral space owns a
-!                   vor/div field. Equivalant to NBSETLEV in the IFS.
-!                   The length of KVSETUV should be the GLOBAL number
-!                   of u/v fields which is the dimension of u and v releated
-!                   fields in grid-point space.
-!     KVESETSC(:) - indicating which 'b-set' in spectral space owns a
-!                   scalar field. As for KVSETUV this argument is required
-!                   if the total number of processors is greater than
-!                   the number of processors used for distribution in
-!                   spectral wave space.
-!     PGP(:,:,:)  - gridpoint fields
-
-!                  The ordering of the output fields is as follows (all
-!                  parts are optional depending on the input switches):
-!
-!       u             : KF_UV_G fields
-!       v             : KF_UV_G fields
-!       scalar fields : KF_SCALARS_G fields
-
-!     Method.
-!     -------
-
-!     Externals.  SHUFFLE     - reshuffle fields for load balancing
-!     ----------  FIELD_SPLIT - split fields in NPROMATR packets
-!                 LTDIR_CTL   - control of Legendre transform
-!                 FTDIR_CTL   - control of Fourier transform
-
-!     Author.
-!     -------
-!        Mats Hamrud *ECMWF*
-
-!     Modifications.
-!     --------------
-!        Original : 01-01-03
+!        KPROMA         - number of grid points per block (NPROMA)
+!        KGPBLKS        - number of grid-point blocks
+!        YDSPVVOR(:)    - views of local spectral vorticity fields (output)
+!        YDSPVDIV(:)    - views of local spectral divergence fields (output)
+!        YDSPVSCALAR(:) - views of local spectral scalar fields (output)
+!        YDGVU(:)       - views of grid-point u-wind fields (input)
+!        YDGVV(:)       - views of grid-point v-wind fields (input)
+!        YDGVSCALAR(:)  - views of grid-point scalar fields (input)
 
 !     ------------------------------------------------------------------
 

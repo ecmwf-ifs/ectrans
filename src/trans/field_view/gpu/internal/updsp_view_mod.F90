@@ -17,45 +17,17 @@ SUBROUTINE UPDSP_VIEW(KF_UV,KF_SCALARS,POA1, YDSPVSCALAR)
 
 !     Purpose.
 !     --------
-!        To update the spectral arrays for a fixed zonal wave-number
-!        from values in POA1 and POA2.
+!        Update the spectral scalar views for all local zonal wavenumbers from POA1. Vorticity and
+!        divergence are updated directly in LTDIR_VIEW.
 
-!**   Interface.
-!     ----------
-!        CALL UPDSP_VIEW(...)
+!     Explicit arguments :
+!     --------------------
+!        KF_UV          - local number of u-v fields (u and v come before the scalars in POA1)
+!        KF_SCALARS     - local number of scalar fields
+!        POA1(:,:,:)    - output of the direct Legendre transform, dimensioned (2 * field, total
+!                         wavenumber, local zonal wavenumber) (input)
+!        YDSPVSCALAR(:) - views of local spectral scalar fields (output)
 
-!        Explicit arguments :
-!        --------------------
-!        KM - zonal wave-number
-!        POA1 - spectral fields for zonal wavenumber KM (basic var.)
-!        YDSPVSCALAR - scalar field
-
-!        Implicit arguments :
-!        --------------------
-
-!     Method.
-!     -------
-
-!     Externals.  UPDSPB_VIEW - basic transfer routine
-!     ----------
-
-!     Reference.
-!     ----------
-!        ECMWF Research Department documentation of the IFS
-
-!     Author.
-!     -------
-!        Mats Hamrud and Philippe Courtier  *ECMWF*
-
-!     Modifications.
-!     --------------
-!        Original : 88-02-02
-!        Modified : 91-07-01 Philippe Courtier/Mats Hamrud - Rewrite
-!                            for uv formulation
-!        Modified : 94-08-02 R. El Khatib - interface to UPDSPB_VIEW
-!        M.Hamrud : 94-11-01 New conf 'G' - vor,div->vor,div
-!                            instead of u,v->vor,div
-!        MPP Group: 95-10-01 Support for Distributed Memory version
 !     ------------------------------------------------------------------
 
 USE PARKIND_ECTRANS,                      ONLY: JPIM, JPRBT

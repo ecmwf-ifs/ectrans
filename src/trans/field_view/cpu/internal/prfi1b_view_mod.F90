@@ -17,46 +17,21 @@ USE TPM_DIM,                              ONLY: R
 USE TPM_DISTR,                            ONLY: D
 USE ECTRANS_FIELD_VIEW_INTERNAL_UTIL_MOD, ONLY: SPEC_VIEW
 
-!**** *PRFI1* - Prepare spectral fields for inverse Legendre transform
+!**** *PRFI1B_VIEW* - Prepare spectral fields for inverse Legendre transform
 
 !     Purpose.
 !     --------
-!        To extract the spectral fields for a specific zonal wavenumber
-!        and put them in an order suitable for the inverse Legendre           .
-!        tranforms.The ordering is from NSMAX to KM for better conditioning.
-!        Elements 1,2 and NLCM(KM)+1 are zeroed in preparation for computing
-!        u,v and derivatives in spectral space.
+!        Extract the spectral fields for zonal wavenumber KM and put them in an order suitable for
+!        the inverse Legendre transform. The ordering is from NSMAX to KM for better conditioning.
+!        Elements 1, 2 and NLCM(KM)+1 are zeroed in preparation for computing u, v and derivatives
+!        in spectral space.
 
-!**   Interface.
-!     ----------
-!        *CALL* *PRFI1B_VIEW(...)*
-
-!        Explicit arguments :  KM     - zonal wavenumber
-!        ------------------    PIA    - spectral components for transform
-!                              YDSP    - spectral arrays
-
-
-
-!        Implicit arguments :  None.
-!        --------------------
-
-!     Method.
-!     -------
-
-!     Externals.   None.
-!     ----------
-
-!     Reference.
-!     ----------
-!        ECMWF Research Department documentation of the IFS
-
-!     Author.
-!     -------
-!        Mats Hamrud and Philippe Courtier  *ECMWF*
-
-!     Modifications.
-!     --------------
-!        Original : 00-02-01 From PRFI1B_VIEW in IFS CY22R1
+!     Explicit arguments :
+!     --------------------
+!        KM       - zonal wavenumber
+!        PIA(:,:) - spectral components for the transform, with real and imaginary parts of each
+!                   field in consecutive columns (output)
+!        YDSP(:)  - views of local spectral fields (input)
 
 !     ------------------------------------------------------------------
 

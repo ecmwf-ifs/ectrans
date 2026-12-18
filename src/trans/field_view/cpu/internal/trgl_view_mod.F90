@@ -20,6 +20,25 @@ IMPLICIT NONE
 CONTAINS
 
 SUBROUTINE TGRL_COPY_ZCOMBUF_VIEW(YDBUFS, INRS, ZCOMBUF, YDGP)
+
+  !**** *TGRL_COPY_ZCOMBUF_VIEW* - Copy between grid-point views and a communication buffer
+
+  !     Purpose.
+  !     --------
+  !        Copy data between the grid-point views and the communication buffer for one remote task.
+  !        If YDBUFS%LLTRGTOL is true (TRGTOL), the grid-point data are packed into the buffer,
+  !        otherwise (TRLTOG) the buffer is unpacked into the grid-point views.
+
+  !     Explicit arguments :
+  !     --------------------
+  !        YDBUFS       - transposition buffer metadata, set up by TRGL_PROLOG
+  !        INRS         - index of the send (TRGTOL) or receive (TRLTOG) buffer
+  !        ZCOMBUF(:,:) - communication buffers, dimensioned (-1:count, buffer). Elements -1 and 0
+  !                       hold the first and last field index (input/output)
+  !        YDGP(:)      - views of grid-point fields (input/output)
+
+  !     ------------------------------------------------------------------
+
   TYPE(TRGL_BUFFERS), INTENT(INOUT)                      :: YDBUFS
   INTEGER(KIND=JPIM), INTENT(IN)                         :: INRS
   REAL(KIND=JPRB),    INTENT(INOUT), POINTER, CONTIGUOUS :: ZCOMBUF(:,:)
@@ -63,6 +82,24 @@ SUBROUTINE TGRL_COPY_ZCOMBUF_VIEW(YDBUFS, INRS, ZCOMBUF, YDGP)
 END SUBROUTINE TGRL_COPY_ZCOMBUF_VIEW
 
 SUBROUTINE TGRL_COPY_PGLAT_VIEW(PGLAT, YDBUFS, YLVARS, YDGP)
+
+  !**** *TGRL_COPY_PGLAT_VIEW* - Copy local data between grid-point views and PGLAT
+
+  !     Purpose.
+  !     --------
+  !        Copy the part of the transposition that stays on this task directly between the
+  !        grid-point views and the latitudinal array. If YDBUFS%LLTRGTOL is true (TRGTOL), the
+  !        grid-point data are copied into PGLAT, otherwise (TRLTOG) PGLAT is copied into the
+  !        grid-point views.
+
+  !     Explicit arguments :
+  !     --------------------
+  !        PGLAT(:,:) - latitudinal (Fourier-space) data, dimensioned (field, point) (input/output)
+  !        YDBUFS     - transposition buffer metadata, set up by TRGL_PROLOG
+  !        YLVARS     - field and block offsets, set up by TRGL_INIT_OFF_VARS
+  !        YDGP(:)    - views of grid-point fields (input/output)
+
+  !     ------------------------------------------------------------------
 
   USE PARKIND1,  ONLY: JPIB
   USE TPM_DISTR, ONLY: MYSETW, MYPROC
