@@ -32,16 +32,31 @@ CONTAINS
 ! with each grid point containing two fields: one storing a real version of its global index, and
 ! another with that value multiplied by -2. This field is distributed to all other tasks, who then
 ! check their values against the expected values derived from the indexing arrays.
-INTEGER FUNCTION TEST_DIST_GRID(LDGRIDONLY) RESULT(RET)
+! KPGPG_FACTOR sets the first dimension of the global array to KPGPG_FACTOR times the number of
+! global grid points. DIST_GRID only requires this dimension to be at least the number of global
+! grid points, and callers such as the IFS GRIB reader pass a larger, reusable buffer with each
+! field stored in the leading part of its column. The surplus rows are filled with a sentinel which
+! must never appear in the distributed fields.
+INTEGER FUNCTION TEST_DIST_GRID(LDGRIDONLY, KPGPG_FACTOR) RESULT(RET)
   LOGICAL, INTENT(IN) :: LDGRIDONLY
+  INTEGER(KIND=JPIM), INTENT(IN), OPTIONAL:: KPGPG_FACTOR
+
+  REAL(KIND=JPRB), PARAMETER :: ZSURPLUS = -999999.0_JPRB
 
   LOGICAL :: LUSE_MPI
+  INTEGER(KIND=JPIM) :: IPGPG_FACTOR
   INTEGER(KIND=JPIM) :: IPROC, IMY_PROC, IGPTOT, IGPTOTG, IGPBLKS, IREGION, IOFF
   INTEGER(KIND=JPIM) :: JLAT, JGP, IROW, IBL
   INTEGER(KIND=JPIM) :: ILOEN(JPNDGL)
   INTEGER(KIND=JPIM), ALLOCATABLE :: IFRSTLAT(:)
   REAL(KIND=JPRB), ALLOCATABLE :: ZGPG(:,:), ZGP(:,:,:)
   REAL(KIND=JPRB) :: ZEXPECTED(2)
+
+  IF (PRESENT(KPGPG_FACTOR)) THEN
+    IPGPG_FACTOR = KPGPG_FACTOR
+  ELSE
+    IPGPG_FACTOR = 1
+  ENDIF
 
   LUSE_MPI = DETECT_MPIRUN()
   IF (LUSE_MPI) THEN
@@ -64,8 +79,9 @@ INTEGER FUNCTION TEST_DIST_GRID(LDGRIDONLY) RESULT(RET)
   ! With one east-west region and no split latitudes, each local grid is a contiguous latitude band.
   IOFF = SUM(ILOEN(1:IFRSTLAT(IREGION)-1))
   IGPBLKS = (IGPTOT - 1) / JPPROMA + 1
-  ALLOCATE(ZGPG(IGPTOTG,2), ZGP(JPPROMA,2,IGPBLKS))
+  ALLOCATE(ZGPG(IPGPG_FACTOR*IGPTOTG,2), ZGP(JPPROMA,2,IGPBLKS))
   ZGPG(:,:) = 0.0_JPRB
+  ZGPG(IGPTOTG+1:,:) = ZSURPLUS
   IF (IMY_PROC == IPROC) THEN
     DO JGP = 1, IGPTOTG
       ZGPG(JGP,1) = REAL(JGP, JPRB)
@@ -81,7 +97,9 @@ INTEGER FUNCTION TEST_DIST_GRID(LDGRIDONLY) RESULT(RET)
     IBL = (JGP - 1) / JPPROMA + 1
     ZEXPECTED = [REAL(IOFF+JGP, JPRB), -2.0_JPRB * REAL(IOFF+JGP, JPRB)]
     IF (.NOT. ALL(ZGP(IROW,:,IBL) == ZEXPECTED)) THEN
-      WRITE(*,*) 'DIST_GRID: incorrect point ', JGP, ' on rank ', IMY_PROC, ', LDGRIDONLY=', LDGRIDONLY
+      WRITE(*,*) 'DIST_GRID: incorrect point ', JGP, ' on rank ', IMY_PROC, ', LDGRIDONLY=', LDGRIDONLY, &
+        & ', IPGPG_FACTOR=', IPGPG_FACTOR
+      WRITE(*,*) '  expected ', ZEXPECTED, ' got ', ZGP(IROW,:,IBL)
       RET = 1
       EXIT
     ENDIF
@@ -102,5 +120,10 @@ END FUNCTION ECTRANS_TEST_TRANS_API_DIST_GRID
 INTEGER FUNCTION ECTRANS_TEST_TRANS_API_DIST_GRID_GRIDONLY() RESULT(RET) BIND(C)
   RET = TEST_DIST_GRID(LDGRIDONLY=.TRUE.)
 END FUNCTION ECTRANS_TEST_TRANS_API_DIST_GRID_GRIDONLY
+
+! Global array with a first dimension three times larger than the number of global grid points
+INTEGER FUNCTION ECTRANS_TEST_TRANS_API_DIST_GRID_OVERSIZED_PGPG() RESULT(RET) BIND(C)
+  RET = TEST_DIST_GRID(LDGRIDONLY=.FALSE., KPGPG_FACTOR=3)
+END FUNCTION ECTRANS_TEST_TRANS_API_DIST_GRID_OVERSIZED_PGPG
 
 END MODULE DIST_GRID_TEST_SUITE
