@@ -9,6 +9,7 @@
 set( test_list
   ectrans_test_trans_api_dist_grid
   ectrans_test_trans_api_dist_grid_gridonly
+  ectrans_test_trans_api_dist_grid_oversized_pgpg
 )
 
 generate_api_test_suite( SUITE_NAME dist_grid_test_suite
